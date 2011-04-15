@@ -303,6 +303,8 @@ Here is an example of a ﬁle conforming to this speciﬁcation and providing su
 
 ## Grammar of the XDI
 
+[The XDI grammer, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
+
 ### Start rule
 
 >     XDI            = VERSION [FIELDS] [COMMENTS] [LABELS] DATA
