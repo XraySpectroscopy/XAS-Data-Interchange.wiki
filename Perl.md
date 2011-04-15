@@ -1,0 +1,3 @@
+# Perl Implementation of XDI
+
+A perl module has been written ....
