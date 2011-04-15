@@ -65,10 +65,10 @@ The header and data sections of an XDI ﬁle are comprised of structured [US-ASC
 
 ### 3.4 &nbsp; Header Section
 
-The header section of an XDI ﬁle appears at the beginning of the ﬁle and is comprised of structured text. Every line of the header **must** begin with a comment character and **must** end with an end-of-line sequence, both of which are deﬁned below. There are no multi-line headers. Lines **may** be of any length. Support for the POSIX, Apple, or Microsoft end-of-line conventions is provided to increase cross-platform portability.
+The header section of an XDI ﬁle appears at the beginning of the ﬁle and is comprised of structured text. Every line of the header **must** begin with a comment character and **must** end with an end-of-line sequence, both of which are deﬁned below. There are no multi-line headers.  Lines **may** be of any length, but users of XDI **should** remember that XAS software may be implemented in a programming language without dynamic memory allocation (e.g. Fortran) and so **should** restrict lines to 2048 characters.  Support for the POSIX, Apple, and Microsoft end-of-line conventions is provided to increase cross-platform portability.
 
 >     COMM = "#" / ";"
->     EOL = CR / LF / CRLF
+>     EOL  = CR / LF / CRLF
 
 Header lines are subdivided into four **optional** subsections — versioning information, header ﬁelds, user comments, and column labels — with two separators that are **required** when when header sections are present. These are organized in the following sequence:
 
@@ -179,7 +179,7 @@ The inter-planer spacing of the monochromator's crystals, in &Aring;ngstroms.
 * **Edge_energy**: &nbsp;&nbsp;_[float]_ &nbsp;&nbsp;`5465`<br>
 The energy reference of the scan -- often the zero-valent edge energy of the absorbing atom -- as defined in the data acquisition software, in electron volts.
 
->        EDGEENERGY     = COMM  "Edge_energy"  ": "  FLOAT  EOL
+>        EDGEENERGY = COMM  "Edge_energy"  ": "  FLOAT  EOL
 
 * **End_time**: &nbsp;&nbsp; _[timestamp]_ &nbsp;&nbsp; `2003-04-01T13:01:02`<br>
 The date and time that this scan ended, using the timestamp format specified in [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm)  The example above represents one minute and two seconds after one o'clock in the afternoon of April 1, 2003.
