@@ -9,11 +9,12 @@ The intention of XDI is to specify a mechanism for encoding metadata and data fo
 ## The XDI Specification
 
  * [[XDISpec]]: This is the text of the XAS Data Interchange specification
- * RFCs referenced in the specification:
+ * RFCs and other specifications referenced in the specification:
     - [RFC 2119.3, _Key words for use in RFCs to Indicate Requirement Levels_](http://www.ietf.org/html/rfc2119)
     - [RFC 52344, _BNF for Syntax SpeciﬁcationsAugmented_](http://tools.ietf.org/html/rfc5234)
     - [RFC 3629, _UTF-8, a transformation format of ISO 10646_](http://tools.ietf.org/html/rfc3629)
     - [RFC 822, _Standard for ARPA Internet Text Messages_](http://tools.ietf.org/html/rfc822)
+    - [An explanation of the most relevant parts of ISO 8601, the time specification standard](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm)
  * [The XDI grammer, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
 
 ## Language implementations
