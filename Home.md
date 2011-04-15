@@ -14,7 +14,7 @@ The intention of XDI is to specify a mechanism for encoding metadata and data fo
     - [RFC 52344, _BNF for Syntax SpeciﬁcationsAugmented_](http://tools.ietf.org/html/rfc5234)
     - [RFC 3629, _UTF-8, a transformation format of ISO 10646_](http://tools.ietf.org/html/rfc3629)
     - [RFC 822, _Standard for ARPA Internet Text Messages_](http://tools.ietf.org/html/rfc822)
- * [The XDI grammer, in a single file](https://github.com/bruceravel/XAS-Data-Interchange/blob/master/grammar)
+ * [The XDI grammer, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
 
 ## Language implementations
 
