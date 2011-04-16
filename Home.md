@@ -4,7 +4,7 @@ XDI is a proposed specification for describing a file containing a single scan o
 
 The intention of XDI is to specify a mechanism for encoding metadata and data for a single-scan into a plain-text file.  The metadata encoding allows an application (i.e. a data processing program, a web application, a data acquisition program, etc.) to extract useful information about a file, for instance the provenance (synchrotron and beamline) of the data or hints about how to combine data columns into useful spectra.  The XDI specification also provides a mechanism for applications to encode additional metadata into a file.
 
-[The Xasformat mailing list](http://millenia.cars.aps.anl.gov/mailman/listinfo/xasformat) -- join in on the conversation!
+[The Xasformat mailing list](http://millenia.cars.aps.anl.gov/mailman/listinfo/xasformat) -- join in the conversation!
 
 ## The XDI Specification
 
