@@ -155,71 +155,167 @@ Blank lines in this section **must** be discarded. The number of columns **must*
 
 ## 4 &nbsp; XDI Fields
 
-<a name="defined_fields"></a>
-### 4.1 &nbsp; Defined Fields  
+When present, header ﬁelds **must** comply with the associated parsing
+rules. Any ﬁelds which fail to do so **must** be ignored by
+preprocessing and analysis software. 
 
-When present, the following header ﬁelds **must** comply with their
-associated parsing rules. Any ﬁelds which fail to do so **must** be
-ignored by preprocessing and analysis software. The text in brackets
-to the right of the token provides a quick overview of the expected
-format, and any text following the line of dots is an example of a
-valid value. The grammar rule for the header follows.
+XDI fields use a simplified *namespace* concept as their structure.
+Here is the grammar:
+
+>        PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_"  /  "-")
+>        WORD           = *(ALPHA  /  DIGIT  /  "_"  /  "-")
+>        SEPARATOR      = ".'
+>        VALUE          = *VCHAR
+>        FIELD-NAME     = PROPERWORD *(SEPARATOR WORD)
+>        FIELD-VALUE    = *VALUE
+>        FIELD-LINE     = COMM  FIELD-NAME  ": "  FIELD-VALUE EOL
+>        FIELDS         = *FIELD-LINE  FIELD-END
+
+Here are some examples which demonstrate both the format of the XDI
+field and the *namespace* concept:
+
+>        # Beamline.name: APS 20BM
+>        # Beamline.source: bend magnet
+>        # Column.1: energy eV
+>        # Column.4: i0
+
+The name of the field is one or more words.  The first word in the
+name **much** start with a letter.  Subsequent words in the name
+**must** be separated by the separator character (`.`).  The name
+**must** end with a colon.  The colon **must** be followed by the
+value of the field.
+
+The namespaces are used to group related fields.  In the example
+above, two namespaces are shown.  One groups tegather charactersitics
+of the beamline at which the data were measured, the other groups
+together hints about interpreting the columns in the data file.
+
+There are two kinds of namespaces.  *Defined namespaces* are defined
+in this specification.  *Extension namespaces* may be added by
+application developers to insert metadata into the data file.  Defined
+fields for both kinds of namespaces **must** observe the grammar shown
+above.
 
 
+### 4.1 &nbsp; Defined namespaces
 
+The following namespaces are defined in this specification.  Except
+for `Beamline.d-spacing`, individual fields are **optional**.  The
+extensive use of these optional fields to fully identify the
+provenance of the data is **recommended**.  As discussed in ???,
+`Beamline.d-spacing` is **required** in a valid XDI file.
 
-* **Abscissa**: &nbsp;&nbsp;_[math expression]_ &nbsp;&nbsp; `$1` <br>
-This ﬁeld identiﬁes the column containing the abscissa of the data contained in the ﬁle. The math expression can be used to specify how to convert the speciﬁed column to energy. For instance, if data are recorded as a function of encoder value, then the math expression might be something like `12398.61 / (2 * dspacing) / sin( $1 / (57.29577951 * stpdeg) )` where 12398.61 is c in eV·˚ units, 57.29577951 is the constant for converting between radians and degrees, A and dspacing and stpdeg would be replaced by the d-spacing and number of steps per degree for that monochromator.
+* **Ring.**: This namespace identifies conditions of the storage ring.
+  Some examples
+  * `Ring.energy`: Energy of the stored current
+  * `Ring.current`: Amount of current stored in the ring
 
->        ABSCISSA = COMM "Abscissa" ": " MATH EOL
+* **Beamline.**: This namespace conveys information about the beamline
+  at which the data were measured.  Some examples:
+  * `Beamline.name`: The name used to identify the beamline
+  * `Beamline.d-spacing`: The d-spacing of the monochromator crystal used to measure the data (see Sec. ???)
 
-* **Beamline**: &nbsp;&nbsp;_[text]_ &nbsp;&nbsp;`APS ID10`<br>
-The location where the experiment was performed.
+* **Source.**: This identifies properties of the source.  Specific
+  fields are not specified, but are intended to convey information
+  about the source of photons.  Some examples: 
+  * `Source.harmonic`: The harmonic setting of an undulator
+  * `Source.taper`: The extent of taper applied to an undulator
+  * `Source.gap`: The gap setting of a wiggler
+  * `Source.anode`: The anode material of rotating anode x-ray source with a Roland circle
 
->        BEAMLINE = COMM "Beamline" ": " *WORD EOL
+* **Optics.**: This identifies properties of the optics in use at the
+  beamline.  Specific fields are not specified, but are intended to
+  convey information about how photons are conditioned at the
+  beamline.  Some examples: 
+  * `Optics.collimation`: Describes the state of a collimating mirror
+  * `Optics.mono`: Specifies the monochromator material
+  * `Optics.detune`: Describes the detuning state of the mono second crystal
+  * `Optics.focusing`: Describes the state of a focusing mirror
+  * `Optics.harmonic-rejection`: Describes the state of a harminic rejection mirror
+  * Other things conveyed in the `Optics-` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
 
+* **Sample.**: This identifies properties of the sample for which data
+  is contained in the file.  Specific fields are not specified, but
+  are intended to convey information about how the sample is
+  prepared for measurement.  Some examples: 
+  * `Sample.name`: A description of the sample
+  * `Sample.formula`: The stoichiometric formula of the sample
+  * `Sample.preparation`: How the sample was prepared for mounting in the beam, e.g. "powder on tape"
+  * `Sample.reference`: What material is used in a reference channel
 
-* **D_spacing**: &nbsp;&nbsp;_[float]_ &nbsp;&nbsp;`3.13555`<br>
-The inter-planer spacing of the monochromator's crystals, in &Aring;ngstroms.
+* **Time.**: This namespace is used to specify creation times of the
+  data file.  Note that time **must** be specified according to the 
+  time stamp specification given in 
+  [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm).
+  An XDI file is non-complient if time stamps are not ISO 8601 complient.
+  * `Time.start`: The timestamp of the beginning of a data scan
+  * `Time.end`: The timestamp of the end of a data scan
 
->        DSPACING       = COMM  "D_spacing"  ": "  FLOAT  EOL
+### 4.2 &nbsp; The Column namespace
 
-* **Edge_energy**: &nbsp;&nbsp;_[float]_ &nbsp;&nbsp;`5465`<br>
-The energy reference of the scan -- often the zero-valent edge energy of the absorbing atom -- as defined in the data acquisition software, in electron volts.
+The Column namespace is the mechanism by which XDI files provide hints
+about how to extract useful information from the columns in the data
+section of the file.
 
->        EDGEENERGY = COMM  "Edge_energy"  ": "  FLOAT  EOL
+1. All fields in this namespace **must* be of the form `Column.N`,
+where N represents an integer.  The integer is used to identify a
+particular column in the data file.  The value of a Colulmn field is
+used to indicate the contents of that column.
 
-* **End_time**: &nbsp;&nbsp; _[timestamp]_ &nbsp;&nbsp; `2003-04-01T13:01:02`<br>
-The date and time that this scan ended, using the timestamp format specified in [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm)  The example above represents one minute and two seconds after one o'clock in the afternoon of April 1, 2003.
+1. There are several defined *column lables*.  These are words that
+**must** be used to describe a column when that column is present in
+the data file and identified among the header fields.  The list of
+defined column labels is given below.
 
->        DATETIME  = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
->        ENDTIME   = COMM  "End-time"  ": "  DATETIME  EOL
+1. A header defining the abscissa of the data is **required**.  Data
+may be stored in refernce to any reasonable abscissa, but that
+**must** be identified.  Reasonable abscissa choices include energy
+(in units of eV or keV) or angle (in units of degrees, radians, or
+motor steps).  If units of motor steps are chosen, then adequate
+information **must** be provided via headers in the `Optics.`
+namespace to translate the abscissa into energy units.
 
+1. The header identifying the abscissa **must** provide two values:
+the column label for the abscissa and the corresponding units.  It
+looks something like this:
+>      # Column.1: energy eV
+All other headers in the Column namespace **must** provide one value
+-- the column label.
 
-* **Mu_fluorescence**: &nbsp;&nbsp;_[math expression]_&nbsp;&nbsp; `$4/$2` <br>
-The math expression for calculating the &mu;(E) of fluorescence from this file's data section.
-
->        MUFLUOR        = COMM  "Mu_fluorescence"  ": "  MATH  EOL
-
-* **Mu_reference**: &nbsp;&nbsp;_[math expression]_&nbsp;&nbsp; `ln($3/$5)` <br>
-The math expression for calculating the &mu;(E) of the reference from this file's data section.
-
->        MUREF          = COMM  "Mu_reference"  ": "  MATH  EOL
-
-* **Mu_transmission**: &nbsp;&nbsp;_[math expression]_&nbsp;&nbsp; `ln($2/$3)` <br>
-The math expression for calculating the &mu;(E) of transmission from this file's data section.
-
->        MUTRANS        = COMM  "Mu_tranmission"  ": "  MATH  EOL
-
-* **Start_time**: &nbsp;&nbsp; _[timestamp]_ &nbsp;&nbsp; `2003-04-01T13:01:02`<br>
-The date and time that this scan started, using the timestamp format specified in [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm)  The example above represents one minute and two seconds after one o'clock in the afternoon of April 1, 2003.
-
->        DATETIME  = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
->        STARTTIME   = COMM  "Start-time"  ": "  DATETIME  EOL
+    
+>      COL_LABEL     Meaning,                            choice of units (if required)
+>      --------------------------------------------------------------------------------------
+>      energy       mono energy                          (eV, keV)
+>      angle        mono angle                           (degrees, radians, steps)
+>      i0           monitor intensity
+>      itrans       transmission intensity
+>      ifluor       flourescence intensity
+>      irefer       reference intensity
+>      mutrans      mu transmission
+>      mufluor      mu fluorescence
+>      murefer      mu reference
+>      normtrans    normalized mu transmission
+>      normfluor    normalized mu fluorescence
+>      normrefer    normalized mu reference
+>    
+>      k            wavenumber
+>      chi          EXAFS
+>    
+>      r            wavenumber
+>      chir_mag     magnitude of FT[chi(k)]
+>      chir_pha     phase of FT[chi(k)]
+>      chir_re      real part of FT[chi(k)]
+>      chir_im      imaginary part of FT[chi(k)]
+>    
+>      k            wavenumber
+>      chi_mag      magnitude of Filtered chi(k)
+>      chi_pha      phase of Filtered chi(k)
+>      chi_re       real part of Filtered chi(k)
+>      chi_im       imaginary part of Filtered chi(k)
 
 
 <a name="extension"></a>
-### 4.2 &nbsp; Extension Fields
+### 4.3 &nbsp; Extension namespaces
 
 Extension ﬁelds are ﬁelds present in the header of an XDI ﬁle that are not deﬁned in that ﬁle’s version of XDI. Such ﬁelds are interpreted as having values of free-form text. Any ﬁeld not deﬁned in [section 4.1](#defined_fields) **must** be considered an extension ﬁeld, providing backwards compatibility between diﬀerent minor versions of this speciﬁcation.
 
@@ -239,30 +335,6 @@ Related extension fields (i.e. related by being relevant to the data acquisition
 >       # XDAC-SPP: 2 2 1k
 
 An XDI implementation **must** recognize the following common extension field namespaces and **must** process them in a way that preserves their hierarchical relationship.  The namespaces are widely relevant to the measurement of XAS data.
-
-* **Ring-**: This identifies conditions of the storage ring.  Specific fields are not specified, but are intended to convey information about the storage ring.  Some examples
-  * `Ring-energy`: Energy of the stored current
-  * `Ring-current`: Amount of current stored in the ring
-
-* **Source-**: This identifies properties of the source.  Specific fields are not specified, but are intended to convey information about the source of photons.  Some examples:
-  * `Source-harmonic`: The harmonic setting of an undulator
-  * `Source-taper`: The extent of taper applied to an undulator
-  * `Source-gap`: The gap setting of a wiggler
-  * `Source-anode`: The anode material of rotating anode x-ray source with a Roland circle
-
-* **Optics-**: This identifies properties of the optics in use at the beamline.  Specific fields are not specified, but are intended to convey information about how photons are conditioned at the beamline.  Some examples:
-  * `Optics-collimation`: Describes the state of a collimating mirror
-  * `Optics-mono`: Specifies the monochromator material
-  * `Optics-detune`: Describes the detuning state of the mono second crystal
-  * `Optics-focusing`: Describes the state of a focusing mirror
-  * `Optics-harmonic_rejection`: Describes the state of a harminic rejection mirror
-  * Other things conveyed in the `Optics-` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
-
-* **Sample-**: This identifies properties of the sample for which data is contained in the file.  Specific fields are not specified, but are intended to convey information about how the sample is prepared for measurement.  Some examples:
-  * `Sample-name`: A description of the sample
-  * `Sample-formula`: The stoichiometric formula of the sample
-  * `Sample-preparation`: How the sample was prepared for mounting in the beam, e.g. "powder on tape"
-  * `Sample-reference`: What material is used in a reference channel
 
 ### 4.4 &nbsp; Grammar for the Header Fields
 
