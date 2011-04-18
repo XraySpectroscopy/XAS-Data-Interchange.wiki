@@ -158,7 +158,15 @@ Blank lines in this section **must** be discarded. The number of columns **must*
 <a name="defined_fields"></a>
 ### 4.1 &nbsp; Defined Fields  
 
-When present, the following header ﬁelds **must** comply with their associated parsing rules. Any ﬁelds which fail to do so **must** be ignored by preprocessing and analysis software. The text in brackets to the right of the token provides a quick overview of the expected format, and any text following the line of dots is an example of a valid value. The grammar rule for the header follows.
+When present, the following header ﬁelds **must** comply with their
+associated parsing rules. Any ﬁelds which fail to do so **must** be
+ignored by preprocessing and analysis software. The text in brackets
+to the right of the token provides a quick overview of the expected
+format, and any text following the line of dots is an example of a
+valid value. The grammar rule for the header follows.
+
+
+
 
 * **Abscissa**: &nbsp;&nbsp;_[math expression]_ &nbsp;&nbsp; `$1` <br>
 This ﬁeld identiﬁes the column containing the abscissa of the data contained in the ﬁle. The math expression can be used to specify how to convert the speciﬁed column to energy. For instance, if data are recorded as a function of encoder value, then the math expression might be something like `12398.61 / (2 * dspacing) / sin( $1 / (57.29577951 * stpdeg) )` where 12398.61 is c in eV·˚ units, 57.29577951 is the constant for converting between radians and degrees, A and dspacing and stpdeg would be replaced by the d-spacing and number of steps per degree for that monochromator.
