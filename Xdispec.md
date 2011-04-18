@@ -1,13 +1,24 @@
 # The XAS Data Interchange Specification
 
+## Ad hoc committee members
+
+*Need proper language here to explain the assumption of authority to*
+*do this chore.*
+
+1. *Bruce*
+1. *Matt*
+1. *Armando*
+1. *Gerd*
+1. *Darren*
+
 ## 1 &nbsp; Introduction
 
 ### 1.1 &nbsp; Purpose
 
-This document describes the XAS Data Interchange Format (XDI ),
-version 1.0, a simple file format for a single X-ray Absorption
-Spectroscopy (XAS) measurement. We are defining this format to
-accomplish the following goals:
+This document describes the XAS Data Interchange Format (hereafter
+referred to as XDI), version 1.0, a simple file format for a single
+X-ray Absorption Spectroscopy (XAS) measurement. We are defining this
+format to accomplish the following goals:
 
 1. Establish a common language for transferring data between XAS
 beamlines, XAS experimenters, data analysis packages, web
@@ -17,8 +28,9 @@ applications, and anything else that needs to process XAS data.
 reducing the amount of data archeology future interpretations of that
 data will require. 
 
-1. Enhance the user experience by promoting interoperability among
-data acquisition systems and data analysis packages. 
+1. Enhance the user experience by promoting inter-operability among
+data acquisition systems, data analysis packages, and other
+applications.
 
 1. Provide a mechanism for extracting and preserving a single XAS-like
 data set from a related experiment (for example, A DAFS measurement)
@@ -26,7 +38,7 @@ or from a complex data structure (for example, a database or a
 hierarchical data file used to store a multi-spectral data set).
 
 This format is intended to encode single-scan data files with
-metadata. It is not intended to encode relationships between many XAS
+metadata.  It is not intended to encode relationships between many XAS
 measurements or between an XAS measurement and other parts of a
 multi-spectral experiment.
 
@@ -64,12 +76,12 @@ this format in situations where that would be appropriate. We plan to
 assist in this effort by developing libraries for popular programming
 languages which can read, manipulate, and write XDI files.
 
-With their experiment data stored in XDI files, users may choose data
-analysis packages which are capable of reading this format. It is our
-hope that, as this specification gains wider adoption, users will
-ultimately be freed from the responsibility of understanding file
-formats. With this aim in mind, we shall assist software developers in
-supporting XDI files.
+With their experiment data stored in XDI files, users will want data
+analysis packages and other applications which are capable of reading
+this format. It is our hope that, as this specification gains wider
+adoption, users will ultimately be freed from the responsibility of
+understanding file formats.  With these aims in mind, we shall assist
+software developers in supporting XDI files.
 
 ## 2 &nbsp; The contents of the XDI file
 
@@ -81,7 +93,7 @@ comments about the experiment, and a sequence of labels for the
 columns of data. The data section contains these columns, with each
 row corresponding to one point of the scan.
 
-The header has been designed to contain arbitrary metadat describing
+The header has been designed to contain arbitrary metadata describing
 the contents of the file.  This metadata is organized in a way that is
 easily readable by both humans and computers.  These fields, described
 below, contain information about XAS experiments which is useful for
@@ -109,21 +121,21 @@ specification.
 All of the representations defined in this document are described both
 in prose and using an augmented Backus-Naur Form (BNF). The syntax
 used in these grammars is defined in
-[RFC 5234, _BNF for Syntax SpecificationsAugmented_](http://tools.ietf.org/html/rfc5234).
+[RFC 5234, _BNF for Syntax Specifications Augmented_](http://tools.ietf.org/html/rfc5234).
 Software developers who wish to implement support for XDI files
 themselves will need to familiarize themselves with this notation to
 understand this specification. Section 3 is of particular relevance to
-the notation conventions used in this document. Repitition syntax for
+the notation conventions used in this document. Repetition syntax for
 grammar rules is a bit peculiar and is described in sections
 [3.6](http://tools.ietf.org/html/rfc5234#section-3.6) and
 [3.7](http://tools.ietf.org/html/rfc5234#section-3.7) of RFC 5234.
-Repitition is very importantin this specification.  Here is a short
-summary of the repitition rules from the the RFC:
+Repetition is very important in this specification.  Here is a short
+summary of the repetition rules from the the RFC:
 
 * `DIGIT` means one instance of that rule.  `DIGIT` is synonymous with `1DIGIT`
-* `*DIGIT` means one or more repititions, `2*DIGIT` means two or more repititions
-* `1*2DIGIT` indicates a range from one to two repititions
-* `3DIGIT` means 3 repititions exactly.
+* `*DIGIT` means one or more repetitions, `2*DIGIT` means two or more repetitions
+* `1*2DIGIT` indicates a range from one to two repetitions
+* `3DIGIT` means 3 repetitions exactly.
 
 The basic rules used throughout this section to define parsing
 constructs are presented in the appendix in B.2 and B.3 (XREF...) as
@@ -159,39 +171,36 @@ cross-platform portability.
         COMM = "#" / ";"
         EOL  = CR / LF / CRLF
 
-Header lines are subdivided into four **optional** subsections --
-versioning information, header fields, user comments, and column
-labels -- with two separators that are **required** when when header
-sections are present. These are organized in the following sequence:
+Header lines are subdivided into four subsections -- versioning
+information, header fields, user comments, and column labels -- with
+two separators that are **required** when when header sections are
+present.  These are subsections **must** occur in the following
+sequence:
 
 1. The **required** first line of the file is the version line.
-1. This is followed by zero or more header fields, which can be
-defined headers or extension headers. These two header types are
-explained in [Sec. 3.4.2](#headers). 
+
+1. This is followed by header fields, which can be defined headers or
+extension headers. These two header types are explained in
+[Sec. 3.4.2](#headers).  Some headers are **required**, as explained
+in [Sec. 4.4](#required).
+
 1. The header lines are separated from the user comments by the
-FIELD-END rule, which is a comment character followed one or more
-slashes (/) followed by an end-of-line. 
-1. The comment section is for user-supplied, free-format text. Each
-line begins with a comment character and ends with an end-of-line.
-1. The comment section ends with the HEADER-END rule, which is a line
-of dashes which starts with a comment character and ends with an
-end-of-line. 
-1. The last line before the data is a line of column labels which
-identify the columns of data. There should be as many labels as there
-are columns. The label line begins with a comment character and ends
-with an end-of-line. 
+`FIELD-END` rule, which is a comment character followed one or more
+slashes (/) followed by an end-of-line.  If the comment section is
+present, the `FIELD-END` line **must** also be present.
 
-All header sections are **optional**. In a file that does not follow
-the XDI specification but which contains an obvious header (obvious in
-the sense that lines begin with a comment character and end with an
-end-of-line), the obvious header lines **should** be interpreted as
-user comments.
+1. The **optional** comment section is for user-supplied, free-format
+text. Each line begins with a comment character and ends with an
+end-of-line.
 
-The **optional** status of the headers is to accommodate data files
-which contain obvious header lines but which are not compliant with
-this specification. In that case, all header lines are interpreted as
-user comments. Of course, in that case few of the advantages of the
-XDI format are realized.
+1. The comment section ends with the **required** `HEADER-END` rule,
+which is a line of dashes which starts with a comment character and
+ends with an end-of-line.
+
+1. The last line before the data is a line of **optional** column
+labels which identify the columns of data. There should be as many
+labels as there are columns. The label line begins with a comment
+character and ends with an end-of-line.
 
 The separator lines (`FIELD-END` and `HEADER-END`) serve specific,
 syntactic purposes in the XDI grammar. The line of dashes is a common
@@ -222,7 +231,7 @@ definition of the contents of a defined header field is altered.
 A series of optional version entries, separated by white space, may
 follow the XDI version. These version entries exist to allow various
 programs to annotate the file as it proceeds through the collection
-and nalysis process. Such annotation is **optional** although version
+and analysis process. Such annotation is **optional** although version
 information **must** be included in this sequence by software that
 create XDI files containing extension fields
 ([see section 4.2](#extension)). The order of the optional version
@@ -273,8 +282,8 @@ definition of the `FIELDS` rule may be found in
 is found in [section 4](#fields).
 
 The header fields subsection is ended with a `FIELD-END` line, which
-consists of a comment character followed by two or more foreward slash
-charaters (`/`) and ending with an end-of-line character.
+consists of a comment character followed by two or more forward slash
+characters (`/`) and ending with an end-of-line character.
 
 #### 3.4.3 &nbsp; User Comments
 
@@ -367,12 +376,14 @@ The name of the field is one or more words.  The first word in the
 name **much** start with a letter.  Subsequent words in the name
 **must** be separated by the separator character (`.`).  The name
 **must** end with a colon (`:`).  The colon **must** be followed by
-the value of the field.
+the value of the field.  A missing value **shall** be interpreted as
+a zero-length string.
 
 The namespaces are used to group related fields.  In the example
-above, two namespaces are shown.  One groups tegather charactersitics
-of the beamline at which the data were measured, the other groups
-together hints about interpreting the columns in the data file.
+above, two namespaces are shown.  One is used to group together
+characteristics of the beamline at which the data were measured, the
+other is used to group together hints about interpreting the columns
+in the data file.
 
 There are two kinds of namespaces.  *Defined namespaces* are defined
 in this specification.  *Extension namespaces* may be added by
@@ -389,44 +400,48 @@ used to convey information of common interest to many beamlines and
 applications.  Except for `Beamline.d-spacing`, individual fields are
 **optional**.  The extensive use of these optional fields to fully
 identify the provenance of the data is **recommended**.  As discussed
-in ???, `Beamline.d-spacing` is **required** in a valid XDI file.
+in [Sec. 4.4](#required), `Beamline.d-spacing` is **required** in a
+valid XDI file.
 
 A header in a defined namespace **must not** appear more than once
 in a file.
 
-* **Ring.** &nbsp; : This namespace identifies conditions of the storage ring.
+* **Beamline.** &nbsp; : This namespace conveys information about the
+  beamline at which the data were measured.  `Beamline.d-spacing` is a
+  **required** header.  Some examples:
+  * `Beamline.name`: The name used to identify the beamline
+  * `Beamline.d-spacing`: The d-spacing of the monochromator crystal
+  used to measure the data (see [Sec. 4.4](#required)). 
+
+* **Ring.** &nbsp; : This namespace identifies conditions of the
+  storage ring.  Specific fields in this namespace are not specified.
   Some examples
   * `Ring.energy`: Energy of the stored current
   * `Ring.current`: Amount of current stored in the ring
 
-* **Beamline.** &nbsp; : This namespace conveys information about the beamline
-  at which the data were measured.  Some examples:
-  * `Beamline.name`: The name used to identify the beamline
-  * `Beamline.d-spacing`: The d-spacing of the monochromator crystal used to measure the data (see Sec. ???)
-
 * **Source.** &nbsp; : This identifies properties of the source.  Specific
-  fields in this namespace are not specified, but are intended to
-  convey information about the source of photons.  Some examples:
+  fields in this namespace are not specified.  Some examples:
   * `Source.harmonic`: The harmonic setting of an undulator
   * `Source.taper`: The extent of taper applied to an undulator
   * `Source.gap`: The gap setting of a wiggler
   * `Source.anode`: The anode material of rotating anode x-ray source with a Roland circle
 
-* **Optics.** &nbsp; : This identifies properties of the optics in use at the
-  beamline.  Specific fields in this namespace are not specified, but
-  are intended to convey information about how photons are conditioned
-  at the beamline.  Some examples:
+* **Optics.** &nbsp; : This identifies properties of the optics in use
+  at the beamline.  Specific fields in this namespace are not
+  specified.  Some examples:
   * `Optics.collimation`: Describes the state of a collimating mirror
   * `Optics.mono`: Specifies the monochromator material
   * `Optics.detune`: Describes the detuning state of the mono second crystal
   * `Optics.focusing`: Describes the state of a focusing mirror
-  * `Optics.harmonic-rejection`: Describes the state of a harminic rejection mirror
-  * Other things conveyed in the `Optics.` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
+  * `Optics.harmonic-rejection`: Describes the state of a harmonic rejection mirror
+  * Other things conveyed in the `Optics.` namespace might be the
+    details of a four-bounce monochromator, the use of asymmetric
+    crystals, the details of a polychromator, the state of filters
+    inserted in the beam, and so on. 
 
-* **Sample.** &nbsp; : This identifies properties of the sample for which data
-  is contained in the file.  Specific fields are not specified, but
-  are intended to convey information about how the sample is
-  prepared for measurement.  Some examples: 
+* **Sample.** &nbsp; : This identifies properties of the sample for
+  which data is contained in the file.  Specific fields in this
+  namespaceare not specified.  Some examples:
   * `Sample.name`: A description of the sample
   * `Sample.formula`: The stoichiometric formula of the sample
   * `Sample.preparation`: How the sample was prepared for mounting in the beam, e.g. "powder on tape"
@@ -437,10 +452,10 @@ in a file.
   **must** be specified according to the time stamp specification
   given in
   [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm).
-  An XDI file is non-complient if time stamps are not ISO 8601
+  An XDI file is non-compliant if time stamps are not ISO 8601
   compliant.
-  * `Time.start`: The timestamp of the beginning of a data scan
-  * `Time.end`: The timestamp of the end of a data scan
+  * `Time.start`: The time-stamp of the beginning of a data scan
+  * `Time.end`: The time-stamp of the end of a data scan
 
 <a name=columns"></a>
 ### 4.2 &nbsp; The Column namespace
@@ -451,21 +466,22 @@ section of the file.
 
 1. All fields in this namespace **must* be of the form `Column.N`,
 where N represents an integer.  The integer is used to identify a
-particular column in the data file.  The value of a Colulmn field is
+particular column in the data file.  The value of a Column field is
 used to indicate the contents of that column.
 
-1. There are several defined *column lables*.  These are words that
+1. There are several defined *column labels*.  These are words that
 **must** be used to describe a column when that column is present in
 the data file and identified among the header fields.  The list of
 defined column labels is given below.
 
 1. A header defining the abscissa of the data is **required**.  Data
-may be stored in refernce to any reasonable abscissa, but that
-**must** be identified.  Reasonable abscissa choices include energy
-(in units of eV or keV) or angle (in units of degrees, radians, or
-motor steps).  If units of motor steps are chosen, then adequate
-information **must** be provided via headers in the `Optics.`
-namespace to translate the abscissa into energy units.
+may be stored using any reasonable units for the abscissa, but that
+choice of units **must** be identified.  Reasonable abscissa choices
+include energy (in units of eV or keV) or angle (in units of degrees,
+radians, or motor steps).  eV units are **recommended**.  If units of
+motor steps are chosen, then adequate information **must** be provided
+via headers in the `Optics.` namespace to translate the abscissa into
+energy units.
 
 1. The header identifying the abscissa **must** provide two values:
 the column label for the abscissa and the corresponding units.  It
@@ -488,7 +504,7 @@ in various stages of data processing (&mu;(E), normalized &mu;(E),
 
 	i0           monitor intensity
 	itrans       transmission intensity
-	ifluor       flourescence intensity
+	ifluor       fluorescence intensity
 	irefer       reference intensity
 
 	mutrans      mu transmission
@@ -500,6 +516,10 @@ in various stages of data processing (&mu;(E), normalized &mu;(E),
 
 	k            wavenumber
 	chi          EXAFS
+	chi_mag      magnitude of Filtered chi(k)
+	chi_pha      phase of Filtered chi(k)
+	chi_re       real part of Filtered chi(k)
+	chi_im       imaginary part of Filtered chi(k)
 
 	r            radial distance
 	chir_mag     magnitude of FT[chi(k)]
@@ -507,11 +527,6 @@ in various stages of data processing (&mu;(E), normalized &mu;(E),
 	chir_re      real part of FT[chi(k)]
 	chir_im      imaginary part of FT[chi(k)]
 
-	k            wavenumber
-	chi_mag      magnitude of Filtered chi(k)
-	chi_pha      phase of Filtered chi(k)
-	chi_re       real part of Filtered chi(k)
-	chi_im       imaginary part of Filtered chi(k)
 
 
 <a name="extension"></a>
@@ -544,17 +559,27 @@ scan. They **should** propagate these fields into output files they
 create, but **must** propagate the associated version information if
 they do so.
 
-While multiple occurrences of the same field are dscouraged, when
-present, the value of the last occurrence **must** be preserved.
+Multiple occurrences of the same field are discouraged.  When present,
+the value of the last occurrence (reading linearly from the beginning
+of the file) **must** be preserved.
 
 <a name="required></a>
 ### 4.4 &nbsp; Required elements
 
 #### 4.4.1 Beamline.d-spacing
 
+Correct interpolation of data onto common energy axes over large
+energy ranges requires knowledge of the crystal d-spacing ...
+
 #### 4.4.2 Abscissa Column
 
-Fallback?
+* In absence of a header in `Column.` namespace, assume first column is
+the abscissa and that the units are eV... (although, intuiting
+anscissa units is usually possible).
+
+or
+
+* Absence of abscissa header makes file invalid.
 
 ### 4.5 &nbsp; Grammar for the Header Fields
 
@@ -596,7 +621,7 @@ acquisition system in use at the beamline.
         # Column.2: i0
         # Column.3: itrans
         # Column.4: ifluor
-        # Column.5: iref
+        # Column.5: irefer
         # MX.Num-regions: 1
         # MX.SRB: 6900
         # MX.SRSS: 0.5
@@ -619,7 +644,7 @@ acquisition system in use at the beamline.
 
 ## Appendix B &nbsp; Grammar of the XDI
 
-[The XDI grammer, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
+[The XDI grammar, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
 
 *This section is not up-to-date* BR, 18/04/2011
 
