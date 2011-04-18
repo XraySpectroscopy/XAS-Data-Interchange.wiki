@@ -278,26 +278,16 @@ associated value. When multiple occurrences of the same field are
 present the value of the last occurrence **must** be used as the value
 for the field.
 
-Although the values of some fields have a required structure, all
-values are assumed to be free-form text in the following rules. Rules
-for each of the defined fields are defined in
-[section 4.1](#defined_namespaces) and the complete definition of the
-`FIELDS` rule may be found in [section B.5](#fields_def). Although
-some defined fields take more specifically specified content, the
-generic definition of a field looks like this:
+Except in the case of a header whose value has a required structure,
+values are assumed to be free-form text.  The defined fields are
+defined in [section 4.1](#defined_namespaces) and the complete
+definition of the `FIELDS` rule may be found in
+[section B.5](#fields_def).  A complete explanation of header fields
+is found in [section 4](#fields).
 
->        PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_" / "-")
->        WORD           = *(ALPHA  /  DIGIT  /  "_")
->        FIELD-NAME     = PROPERWORD
->        FIELD-VALUE    = *WORD
->        FIELD-LINE     = COMM  FIELD-NAME  ": "  FIELD-VALUE EOL
->        FIELDS         = *FIELD-LINE  FIELD-END
-
-The header fields subsection is ended with a `FIELD-END` line. Note
-that because no fields are required to be present, this subsection may
-contain no lines. The dividing line must be present if any header
-lines are present but **may** be absent if no header lines are
-present. If a field is present, it **should** also contain a value.
+The header fields subsection is ended with a `FIELD-END` line, which
+consists of a comment character followed by two or more foreward slash
+charaters (`/`) and ending with an end-of-line character.
 
 #### 3.4.3 &nbsp; User Comments
 
@@ -305,18 +295,21 @@ Following the dividing line at the end of the header fields subsection
 is the area of the header that contains user comments. Please note
 that this area is reserved for comments supplied by the experimenter
 and **must not** be used by software as a place to store other
-information. Refer to [section 4.2](#extension) for information about
+information. Refer to [section 4.3](#extension) for information about
 using extension fields for this purpose.
 
 >        COMMENT-LINE   = COMM  *VCHAR  EOL
 >        COMMENTS       = *COMMENT-LINE  HEADER-END
 
-As with the header fields, this section may contain no lines of
-commentary or lines that contain no comment text but **must** end with
-a dividing line. When extracting the comment subsection from an XDI
-file, software **should** remove a single leading space and any
-trailing white space from each comment line but **must not** further
-alter the line’s contents.
+This section may contain no lines of commentary or lines that contain
+no comment text.  This section **must** end with `HEADER-END` dividing
+line, which is a line starting with a comment character and containing
+two or more dashes and ending with an end-of-line character.
+
+When extracting the comment subsection from an XDI file, software
+**may** remove a single leading space and any trailing white space
+from each comment line but **must not** further alter the line’s
+contents, including any interior whitespace.
 
 Applications **must** preserve all user comment.
 
@@ -340,7 +333,8 @@ language, would consist of two or more words, the use of
 **recommended**.
 
 It is **recommended** that the column labels be those labels defined
-in Sec. ??? for use with the headers in the `Column.` namespace.
+in [section 4.2](#columns) for use with the headers in the `Column.`
+namespace.
 
 ### 3.5 &nbsp; Data Section
 
@@ -355,14 +349,15 @@ columns **must** be the same for all lines that contain data. Any
 column containing a measurement of times **must** be represented as
 floating point numbers.
 
+<a name=fields"></a>
 ## 4 &nbsp; XDI Fields
 
 When present, header fields **must** comply with the associated parsing
 rules. Any fields which fail to do so **must** be ignored by
 preprocessing and analysis software. 
 
-XDI fields use a simplified *namespace* concept as their structure.
-Here is the grammar:
+XDI fields use a simple *namespace* concept as their structure.  Here
+is the grammar:
 
 >        PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_"  /  "-")
 >        WORD           = *(ALPHA  /  DIGIT  /  "_"  /  "-")
@@ -384,8 +379,8 @@ field and the *namespace* concept:
 The name of the field is one or more words.  The first word in the
 name **much** start with a letter.  Subsequent words in the name
 **must** be separated by the separator character (`.`).  The name
-**must** end with a colon.  The colon **must** be followed by the
-value of the field.
+**must** end with a colon (`:`).  The colon **must** be followed by
+the value of the field.
 
 The namespaces are used to group related fields.  In the example
 above, two namespaces are shown.  One groups tegather charactersitics
@@ -409,7 +404,7 @@ applications.  Except for `Beamline.d-spacing`, individual fields are
 identify the provenance of the data is **recommended**.  As discussed
 in ???, `Beamline.d-spacing` is **required** in a valid XDI file.
 
-A header in a defined names space **must not** appear more than once
+A header in a defined namespace **must not** appear more than once
 in a file.
 
 * **Ring.**: This namespace identifies conditions of the storage ring.
@@ -458,6 +453,7 @@ in a file.
   * `Time.start`: The timestamp of the beginning of a data scan
   * `Time.end`: The timestamp of the end of a data scan
 
+<a name=columns"></a>
 ### 4.2 &nbsp; The Column namespace
 
 The Column namespace is the mechanism by which XDI files provide hints
@@ -496,7 +492,7 @@ in various stages of data processing (&mu;(E), normalized &mu;(E);,
 &chi;(k)) are provided.
 
 
->      COL_LABEL     Meaning,                            choice of units (if required)
+>      COL_LABEL    Meaning                              choice of units (if required)
 >      --------------------------------------------------------------------------------------
 >      energy       mono energy                          eV / keV
 >      angle        mono angle                           degrees / radians / steps
