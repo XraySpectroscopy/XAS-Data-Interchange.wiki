@@ -563,18 +563,20 @@ Multiple occurrences of the same field are discouraged.  When present,
 the value of the last occurrence (reading linearly from the beginning
 of the file) **must** be preserved.
 
-<a name="required></a>
+Hi!
+
+<a name="required"></a>
 ### 4.4 &nbsp; Required elements
 
-#### 4.4.1 Beamline.d-spacing
+#### 4.4.1 &nbsp; Beamline.d-spacing
 
 Correct interpolation of data onto common energy axes over large
-energy ranges requires knowledge of the crystal d-spacing ...
+energy ranges requires knowledge of the crystal d-spacing
 
-#### 4.4.2 Abscissa Column
+#### 4.4.2 &nbsp; Abscissa Column
 
 * In absence of a header in `Column.` namespace, assume first column is
-the abscissa and that the units are eV... (although, intuiting
+the abscissa and that the units are eV. (although, intuiting
 anscissa units is usually possible).
 
 or
