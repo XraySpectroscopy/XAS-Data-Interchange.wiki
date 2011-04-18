@@ -232,7 +232,7 @@ provenance of the data is **recommended**.  As discussed in ???,
   * `Optics.detune`: Describes the detuning state of the mono second crystal
   * `Optics.focusing`: Describes the state of a focusing mirror
   * `Optics.harmonic-rejection`: Describes the state of a harminic rejection mirror
-  * Other things conveyed in the `Optics-` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
+  * Other things conveyed in the `Optics.` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
 
 * **Sample.**: This identifies properties of the sample for which data
   is contained in the file.  Specific fields are not specified, but
@@ -278,7 +278,9 @@ namespace to translate the abscissa into energy units.
 1. The header identifying the abscissa **must** provide two values:
 the column label for the abscissa and the corresponding units.  It
 looks something like this:
+
 >      # Column.1: energy eV
+
 All other headers in the Column namespace **must** provide one value
 -- the column label.
 
