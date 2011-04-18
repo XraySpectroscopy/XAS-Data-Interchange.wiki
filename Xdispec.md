@@ -81,25 +81,12 @@ comments about the experiment, and a sequence of labels for the
 columns of data. The data section contains these columns, with each
 row corresponding to one point of the scan.
 
-Although the header has been designed to contain arbitrary
-information, the meanings of several fields are explicitly
-defined. These fields, described below, contain the most common
-information about XAS experiments. We hope that users will benefit
-from their existence when using data analysis packages that support
-XDI files. However, none of the defined fields are required to be
-present. For example, some of these fields may not be appropriate for
-certain experiments and should be omitted in that case.
-
-Some examples of header information follow. A complete list of defined
-headers along with their specifications is found in
-[Sec. 4.1](#defined_namespaces).
-
-* **D_spacing**: the d-spacing of the monochromator crystal used to collect the data.
-* **Beamline**: the location where the experiment was performed.
-* **Edge Energy**: edge energy value defined by the data acquisition software.
-* **Source**: the type of x-ray source used in the experiment.
-* **Timestamps**: start and end times of this scan.
-* **Mu expressions**: math expressions for calculating experimental spectra from the data columns.
+The header has been designed to contain arbitrary metadat describing
+the contents of the file.  This metadata is organized in a way that is
+easily readable by both humans and computers.  These fields, described
+below, contain information about XAS experiments which is useful for
+both users and applications.  A complete list of defined headers along
+with their specifications is found in [Sec. 4.1](#defined_namespaces).
 
 ## 3 &nbsp; Definition of the XAS Data Interchange Format
 
@@ -169,8 +156,8 @@ language without dynamic memory allocation (e.g. Fortran) and so
 Apple, and Microsoft end-of-line conventions is provided to increase
 cross-platform portability.
 
->     COMM = "#" / ";"
->     EOL  = CR / LF / CRLF
+        COMM = "#" / ";"
+        EOL  = CR / LF / CRLF
 
 Header lines are subdivided into four **optional** subsections --
 versioning information, header fields, user comments, and column
@@ -215,8 +202,8 @@ fields or other grammatical constructs. Similarly, the `HEADER-END`
 serves to distinguish column labels from user comments, which are
 otherwise grammatically identical elements of the data file.
 
->     FIELD-END  = COMM 2*"/" EOL
->     HEADER-END = COMM 2*"-" EOL
+        FIELD-END  = COMM 2*"/" EOL
+        HEADER-END = COMM 2*"-" EOL
 
 #### 3.4.1 &nbsp; Version Information
 
@@ -243,9 +230,9 @@ entries is undefined but **should** be preserved to accurately
 represent the sequence in which applications have manipulated the
 file.
 
->     XDI-VERSION   = "XDI/" *DIGIT ". " *DIGIT
->     APPLICATIONS  = VCHAR
->     VERSION       = COMM XDI-VERSION *APPLICATIONS EOL
+        XDI-VERSION   = "XDI/" *DIGIT ". " *DIGIT
+        APPLICATIONS  = VCHAR
+        VERSION       = COMM XDI-VERSION *APPLICATIONS EOL
 
 Note that the XDI major and minor version numbers **must** be treated
 as integers that **may** contain more than a single digit. “XDI/1.12”
@@ -262,9 +249,9 @@ data processing programs are specified by name but without version
 numbers; the third shows some arbitrary method of versioning an
 application.
 
->     # XDI/1.0 Datacollectatron/7.75
->     # XDI/1.0 XDAC Athena
->     # XDI/1.0 XAS!Collect-3000
+	# XDI/1.0 Datacollectatron/7.75
+	# XDI/1.0 XDAC Athena
+	# XDI/1.0 XAS!Collect-3000
 
 <a name="headers"></a>
 #### 3.4.2 &nbsp; Header Fields
@@ -298,8 +285,8 @@ and **must not** be used by software as a place to store other
 information. Refer to [section 4.3](#extension) for information about
 using extension fields for this purpose.
 
->        COMMENT-LINE   = COMM  *VCHAR  EOL
->        COMMENTS       = *COMMENT-LINE  HEADER-END
+        COMMENT-LINE   = COMM  *VCHAR  EOL
+        COMMENTS       = *COMMENT-LINE  HEADER-END
 
 This section may contain no lines of commentary or lines that contain
 no comment text.  This section **must** end with `HEADER-END` dividing
@@ -320,8 +307,8 @@ of data in the data section of the file, separated by white
 space. There **must** be one label present for each column of data
 present in the data section.
 
->        LABEL          = *WORD
->        LABELS         = COMM  *LABEL  EOL
+        LABEL          = *WORD
+        LABELS         = COMM  *LABEL  EOL
 
 The number of column labels **must** equal the number of columns of
 data in the data section.
@@ -341,8 +328,8 @@ namespace.
 The data section of the file contains white space delimited columns of
 floating-point numbers.
 
->        DATA-LINE      = *FLOAT EOL
->        DATA           = *DATA-LINE
+	DATA-LINE      = *FLOAT EOL
+	DATA           = *DATA-LINE
 
 Blank lines in this section **must** be discarded. The number of
 columns **must** be the same for all lines that contain data. Any
@@ -359,22 +346,22 @@ preprocessing and analysis software.
 XDI fields use a simple *namespace* concept as their structure.  Here
 is the grammar:
 
->        PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_"  /  "-")
->        WORD           = *(ALPHA  /  DIGIT  /  "_"  /  "-")
->        SEPARATOR      = ".'
->        VALUE          = *VCHAR
->        FIELD-NAME     = PROPERWORD *(SEPARATOR WORD)
->        FIELD-VALUE    = *VALUE
->        FIELD-LINE     = COMM  FIELD-NAME  ": "  FIELD-VALUE EOL
->        FIELDS         = *FIELD-LINE  FIELD-END
+        PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_"  /  "-")
+        WORD           = *(ALPHA  /  DIGIT  /  "_"  /  "-")
+        SEPARATOR      = "."
+        VALUE          = *VCHAR
+        FIELD-NAME     = PROPERWORD *(SEPARATOR WORD)
+        FIELD-VALUE    = *VALUE
+        FIELD-LINE     = COMM  FIELD-NAME  ": "  FIELD-VALUE EOL
+        FIELDS         = *FIELD-LINE  FIELD-END
 
 Here are some examples which demonstrate both the format of the XDI
 field and the *namespace* concept:
 
->        # Beamline.name: APS 20BM
->        # Beamline.source: bend magnet
->        # Column.1: energy eV
->        # Column.4: i0
+        # Beamline.name: APS 20BM
+        # Beamline.source: bend magnet
+        # Column.1: energy eV
+        # Column.4: i0
 
 The name of the field is one or more words.  The first word in the
 name **much** start with a letter.  Subsequent words in the name
@@ -407,28 +394,28 @@ in ???, `Beamline.d-spacing` is **required** in a valid XDI file.
 A header in a defined namespace **must not** appear more than once
 in a file.
 
-* **Ring.**: This namespace identifies conditions of the storage ring.
+* **Ring.** &nbsp; : This namespace identifies conditions of the storage ring.
   Some examples
   * `Ring.energy`: Energy of the stored current
   * `Ring.current`: Amount of current stored in the ring
 
-* **Beamline.**: This namespace conveys information about the beamline
+* **Beamline.** &nbsp; : This namespace conveys information about the beamline
   at which the data were measured.  Some examples:
   * `Beamline.name`: The name used to identify the beamline
   * `Beamline.d-spacing`: The d-spacing of the monochromator crystal used to measure the data (see Sec. ???)
 
-* **Source.**: This identifies properties of the source.  Specific
-  fields are not specified, but are intended to convey information
-  about the source of photons.  Some examples: 
+* **Source.** &nbsp; : This identifies properties of the source.  Specific
+  fields in this namespace are not specified, but are intended to
+  convey information about the source of photons.  Some examples:
   * `Source.harmonic`: The harmonic setting of an undulator
   * `Source.taper`: The extent of taper applied to an undulator
   * `Source.gap`: The gap setting of a wiggler
   * `Source.anode`: The anode material of rotating anode x-ray source with a Roland circle
 
-* **Optics.**: This identifies properties of the optics in use at the
-  beamline.  Specific fields are not specified, but are intended to
-  convey information about how photons are conditioned at the
-  beamline.  Some examples: 
+* **Optics.** &nbsp; : This identifies properties of the optics in use at the
+  beamline.  Specific fields in this namespace are not specified, but
+  are intended to convey information about how photons are conditioned
+  at the beamline.  Some examples:
   * `Optics.collimation`: Describes the state of a collimating mirror
   * `Optics.mono`: Specifies the monochromator material
   * `Optics.detune`: Describes the detuning state of the mono second crystal
@@ -436,7 +423,7 @@ in a file.
   * `Optics.harmonic-rejection`: Describes the state of a harminic rejection mirror
   * Other things conveyed in the `Optics.` namespace might be the details of a four-bounce monochromator, the use of assymetric crystals, the details of a polychromator, the state of filters inserted in the beam, and so on.
 
-* **Sample.**: This identifies properties of the sample for which data
+* **Sample.** &nbsp; : This identifies properties of the sample for which data
   is contained in the file.  Specific fields are not specified, but
   are intended to convey information about how the sample is
   prepared for measurement.  Some examples: 
@@ -445,11 +432,13 @@ in a file.
   * `Sample.preparation`: How the sample was prepared for mounting in the beam, e.g. "powder on tape"
   * `Sample.reference`: What material is used in a reference channel
 
-* **Time.**: This namespace is used to specify creation times of the
-  data file.  Note that time **must** be specified according to the 
-  time stamp specification given in 
+* **Time.** &nbsp; : This namespace is used to specify creation times of the
+  data file.  Note that an indication of a particular moment in time
+  **must** be specified according to the time stamp specification
+  given in
   [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm).
-  An XDI file is non-complient if time stamps are not ISO 8601 complient.
+  An XDI file is non-complient if time stamps are not ISO 8601
+  compliant.
   * `Time.start`: The timestamp of the beginning of a data scan
   * `Time.end`: The timestamp of the end of a data scan
 
@@ -487,42 +476,42 @@ All other headers in the Column namespace **must** provide one value
 Here is a list of defined column labels and their meanings along with
 unit definitions for the abscissa.  Along with column labels defining
 the abscissa and various detectors, labels for representing EXAFS data
-in various stages of data processing (&mu;(E), normalized &mu;(E);,
+in various stages of data processing (&mu;(E), normalized &mu;(E),
 &chi;(k), the Fourier transform of &chi;(k), or the Fourier filter of
 &chi;(k)) are provided.
 
 
->      COL_LABEL    Meaning                              choice of units (if required)
->      --------------------------------------------------------------------------------------
->      energy       mono energy                          eV / keV
->      angle        mono angle                           degrees / radians / steps
->
->      i0           monitor intensity
->      itrans       transmission intensity
->      ifluor       flourescence intensity
->      irefer       reference intensity
->
->      mutrans      mu transmission
->      mufluor      mu fluorescence
->      murefer      mu reference
->      normtrans    normalized mu transmission
->      normfluor    normalized mu fluorescence
->      normrefer    normalized mu reference
->    
->      k            wavenumber
->      chi          EXAFS
->    
->      r            radial distance
->      chir_mag     magnitude of FT[chi(k)]
->      chir_pha     phase of FT[chi(k)]
->      chir_re      real part of FT[chi(k)]
->      chir_im      imaginary part of FT[chi(k)]
->    
->      k            wavenumber
->      chi_mag      magnitude of Filtered chi(k)
->      chi_pha      phase of Filtered chi(k)
->      chi_re       real part of Filtered chi(k)
->      chi_im       imaginary part of Filtered chi(k)
+	COL_LABEL    Meaning                              choice of units (if required)
+	--------------------------------------------------------------------------------------
+	energy       mono energy                          eV / keV
+	angle        mono angle                           degrees / radians / steps
+
+	i0           monitor intensity
+	itrans       transmission intensity
+	ifluor       flourescence intensity
+	irefer       reference intensity
+
+	mutrans      mu transmission
+	mufluor      mu fluorescence
+	murefer      mu reference
+	normtrans    normalized mu transmission
+	normfluor    normalized mu fluorescence
+	normrefer    normalized mu reference
+
+	k            wavenumber
+	chi          EXAFS
+
+	r            radial distance
+	chir_mag     magnitude of FT[chi(k)]
+	chir_pha     phase of FT[chi(k)]
+	chir_re      real part of FT[chi(k)]
+	chir_im      imaginary part of FT[chi(k)]
+
+	k            wavenumber
+	chi_mag      magnitude of Filtered chi(k)
+	chi_pha      phase of Filtered chi(k)
+	chi_re       real part of Filtered chi(k)
+	chi_im       imaginary part of Filtered chi(k)
 
 
 <a name="extension"></a>
@@ -536,8 +525,8 @@ as having values of free-form text.  Any field not defined in
 field, providing backwards compatibility between different minor
 versions of this specification.
 
->        EXT-FIELD-NAME = PROPERWORD  *("-"  WORD)
->        EXT-FIELD      = COMM  EXT-FIELD-NAME  ": "  *VALUE EOL
+        EXT-FIELD-NAME = PROPERWORD  *("-"  WORD)
+        EXT-FIELD      = COMM  EXT-FIELD-NAME  ": "  *VALUE EOL
 
 Data acquisition systems and data analysis packages may embed
 additional information in an XDI file by adding extension fields to
@@ -558,7 +547,16 @@ they do so.
 While multiple occurrences of the same field are dscouraged, when
 present, the value of the last occurrence **must** be preserved.
 
-### 4.4 &nbsp; Grammar for the Header Fields
+<a name="required></a>
+### 4.4 &nbsp; Required elements
+
+#### 4.4.1 Beamline.d-spacing
+
+#### 4.4.2 Abscissa Column
+
+Fallback?
+
+### 4.5 &nbsp; Grammar for the Header Fields
 
 Having defined the rules of the defined header fields, it is now
 possible to create a complete version of the `FIELDS` rule that was
@@ -570,7 +568,7 @@ complete definition of the header fields.
 
 There are several limitations to the current specification and
 grammar.  Errors can be reported and issues can be suggested at
-[The XDI issue tracker](https://github.com/XraySpectroscopy/XAS-Data-Interchange/issues).
+[the XDI issue tracker](https://github.com/XraySpectroscopy/XAS-Data-Interchange/issues).
 
 <a name=example"></a>
 ## Appendix A &nbsp; Example XDI File
@@ -581,92 +579,97 @@ data file measured at beamline ID10 at the APS in 2005. The lines
 beginning `MX.` are extension fields denoting parameters of the MX data
 acquisition system in use at the beamline.
 
->        # XDI/1.0 MX/2.0
->        # Beamline.name: APS 10ID
->        # Beamline.edge-energy: 7112.00
->        # Ring.energy: 7.00
->        # Source.type: undulator a
->        # Source.undulator-harmonic: 3
->        # Time.start 2005-03-08T20:08:57
->        # Optics.crystal: Si 111
->        # Optics.collimation: none
->        # Optics.focusing: none
->        # Optics.harmonic-rejection: flat Rh-coated mirror
->        # Column.1: energy ev
->        # Column.2: i0
->        # Column.3: itrans
->        # Column.4: ifluor
->        # Column.5: iref
->        # MX.Num-regions: 1
->        # MX.SRB: 6900
->        # MX.SRSS: 0.5
->        # MX.SPP: 0.1
->        # MX.Settling-time: 0
->        # MX.Offsets: 11408.00 11328.00 13200.00 10774.00
->        # MX.Gains: 8.00 7.00 7.00 9.00
->        #///
->        # Fe K-edge, Lepidocrocite powder on kapton tape, RT
->        # 4 layers of tape
->        # exafs, 20 invang
->        #---
->        # energy mcs3 mcs4 mcs6 mcs5
->        6899.9609 48120 19430 2250 54540
->        6900.1421 48390 19540 2260 54860
->        6900.5449 48520 19610 2250 55110
->        6900.9678 48930 19780 2280 55650
->        6901.3806 48460 19590 2250 55110
->        (....etc....)
+
+        # XDI/1.0 MX/2.0
+        # Beamline.name: APS 10ID
+        # Beamline.edge-energy: 7112.00
+        # Beamline.d-spacing: 3.1356
+        # Ring.energy: 7.00
+        # Source.type: undulator a
+        # Source.undulator-harmonic: 1
+        # Time.start 2005-03-08T20:08:57
+        # Optics.crystal: Si 111
+        # Optics.collimation: none
+        # Optics.focusing: none
+        # Optics.harmonic-rejection: flat Rh-coated mirror
+        # Column.1: energy eV
+        # Column.2: i0
+        # Column.3: itrans
+        # Column.4: ifluor
+        # Column.5: iref
+        # MX.Num-regions: 1
+        # MX.SRB: 6900
+        # MX.SRSS: 0.5
+        # MX.SPP: 0.1
+        # MX.Settling-time: 0
+        # MX.Offsets: 11408.00 11328.00 13200.00 10774.00
+        # MX.Gains: 8.00 7.00 7.00 9.00
+        #///
+        # Fe K-edge, Lepidocrocite powder on kapton tape, RT
+        # 4 layers of tape
+        # exafs, 20 invang
+        #---
+        # energy mcs3 mcs4 mcs6 mcs5
+        6899.9609 48120 19430 2250 54540
+        6900.1421 48390 19540 2260 54860
+        6900.5449 48520 19610 2250 55110
+        6900.9678 48930 19780 2280 55650
+        6901.3806 48460 19590 2250 55110
+        (....etc....)
 
 ## Appendix B &nbsp; Grammar of the XDI
 
 [The XDI grammer, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
 
+*This section is not up-to-date* BR, 18/04/2011
+
+
 ### B.1 &nbsp; Start rule
 
->     XDI            = VERSION [FIELDS] [COMMENTS] [LABELS] DATA
+      XDI            = VERSION FIELDS [COMMENTS] [LABELS] DATA
 
 ### B.2 &nbsp; Core rules
 
->      OCTET          = %x00-FF             ; 8 bits of data
->      UPALPHA        = %x41-5A             ; upper case letters A - Z
->      LOALPHA        = %x61-7A             ; lower case letters a - z
->      CHAR           = %x01-7F             ; any 7-bit US-ASCII character, excluding NUL
->      VCHAR          = %x21-7E             ; visible (printing) characters, 7-bit (US-ASCII)
->      ALPHA          = UPALPHA / LOALPHA   ; US-ASCII letters
->      DIGIT          = %x30-39             ; digits 0 - 9
->      CTL            = %x00-1F / %x7F      ; control characters (octets 0 - 31) and DEL (127)
->      CR             = %x0D                ; carriage return
->      LF             = %x0A                ; line feed
->      CRLF           = CR LF               ; MS newline = carriage return line feed
->      SP             = %x20                ; space
->      HT             = %x09                ; horizontal tab
->      WS             = SP  /  HT           ; white space
->      EOL            = CR  /  LF  /  CRLF  ; cross-platform end-of-line 
+      OCTET          = %x00-FF             ; 8 bits of data
+      UPALPHA        = %x41-5A             ; upper case letters A - Z
+      LOALPHA        = %x61-7A             ; lower case letters a - z
+      CHAR           = %x01-7F             ; any 7-bit US-ASCII character, excluding NUL
+      VCHAR          = %x21-7E             ; visible (printing) characters, 7-bit (US-ASCII)
+      ALPHA          = UPALPHA / LOALPHA   ; US-ASCII letters
+      DIGIT          = %x30-39             ; digits 0 - 9
+      CTL            = %x00-1F / %x7F      ; control characters (octets 0 - 31) and DEL (127)
+      CR             = %x0D                ; carriage return
+      LF             = %x0A                ; line feed
+      CRLF           = CR LF               ; MS newline = carriage return line feed
+      SP             = %x20                ; space
+      HT             = %x09                ; horizontal tab
+      WS             = SP  /  HT           ; white space
+      EOL            = CR  /  LF  /  CRLF  ; cross-platform end-of-line 
 
 ### B.3 &nbsp; Basic Constructs
 
->      SIGN           = "+"  /  "-"
->      EXPONENT       = ("e"  /  "E"  /  "d"  /  "D")  [SIGN]  *DIGIT
->      NUMBER         = *DIGIT  ["."  *DIGIT]  [EXPONENT]
->      INF            = ("i"  /  "I")  ("n"  /  "N")  ("f"  /  "F")
->      NAN            = ("n"  /  "N")  ("a"  /  "A")  ("n"  /  "N")
->      FLOAT          = [SIGN]  (NUMBER  /  INF  / NAN )
->      DATETIME       = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
->      
->      TEXT           = %09 / %x20-FF        ; any OCTET except CTLs, including WS
->      COMM           = "#" / ";"
->      PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_" / "-")
->      WORD           = 1*(ALPHA  /  DIGIT  /  "_")
->      MATH           = ["ln"] *("-"  /  "+"  /  "*"  /  "$"  /  "/"  /  "("  /  ")"  DIGIT)
+      SIGN           = "+"  /  "-"
+      EXPONENT       = ("e"  /  "E"  /  "d"  /  "D")  [SIGN]  *DIGIT
+      NUMBER         = *DIGIT  ["."  *DIGIT]  [EXPONENT]
+      INF            = ("i"  /  "I")  ("n"  /  "N")  ("f"  /  "F")
+      NAN            = ("n"  /  "N")  ("a"  /  "A")  ("n"  /  "N")
+      FLOAT          = [SIGN]  (NUMBER  /  INF  / NAN )
+      DATETIME       = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
+      
+      TEXT           = %09 / %x20-FF        ; any OCTET except CTLs, including WS
+      COMM           = "#" / ";"
+      PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_" / "-")
+      WORD           = 1*(ALPHA  /  DIGIT  /  "_")
+      MATH           = ["ln"] *("-"  /  "+"  /  "*"  /  "$"  /  "/"  /  "("  /  ")"  DIGIT)
 
->      FIELD-END      = COMM  2*"/"  EOL
->      HEADER-END     = COMM  2*"-"  EOL
+      FIELD-END      = COMM  2*"/"  EOL
+      HEADER-END     = COMM  2*"-"  EOL
 
 ### B.4 &nbsp; Version Information
 
->      XDI-VERSION    = "XDI/"  1*DIGIT  ". " 1*DIGIT
->      APPLICATIONS   = VCHAR
->      VERSION        = COMM  XDI-VERSION  *APPLICATIONS  EOL
+      XDI-VERSION    = "XDI/"  1*DIGIT  ". " 1*DIGIT
+      APPLICATIONS   = VCHAR
+      VERSION        = COMM  XDI-VERSION  *APPLICATIONS  EOL
 
 <a name="fields_def"></a>
 ### B.5 &nbsp; Header Fields
@@ -677,46 +680,46 @@ acquisition system in use at the beamline.
 
 &nbsp;
 
->      ABSCISSA           = COMM  "Abscissa"           ": "  MATH
->      BEAMLINE           = COMM  "Beamline"           ": "  1*WORD
->      DSPACING           = COMM  "D_spacing"          ": "  FLOAT
->      EDGEENERGY         = COMM  "Edge_energy"        ": "  FLOAT
->      ENDTIME            = COMM  "End_time"           ": "  DATETIME
->      MUFLUOR            = COMM  "Mu_fluorescence"    ": "  MATH
->      MUREF              = COMM  "Mu_reference"       ": "  MATH
->      MUTRANS            = COMM  "Mu_transmission"    ": "  MATH
->      STARTTIME          = COMM  "Start_time"         ": "  DATETIME
->      
->      DEFINEDFIELDS      = *( (  ABSCISSA     / BEAMLINE
->                               / DSPACING     / EDGEENERGY
->                               / STARTTIME    / ENDTIME
->                               / MUFLUOR      / MUREF       / MUTRANS
->                               / EXT_FIELD    / FIELD_LINE
->                              ) EOL ) FIELD-END
+      ABSCISSA           = COMM  "Abscissa"           ": "  MATH
+      BEAMLINE           = COMM  "Beamline"           ": "  1*WORD
+      DSPACING           = COMM  "D_spacing"          ": "  FLOAT
+      EDGEENERGY         = COMM  "Edge_energy"        ": "  FLOAT
+      ENDTIME            = COMM  "End_time"           ": "  DATETIME
+      MUFLUOR            = COMM  "Mu_fluorescence"    ": "  MATH
+      MUREF              = COMM  "Mu_reference"       ": "  MATH
+      MUTRANS            = COMM  "Mu_transmission"    ": "  MATH
+      STARTTIME          = COMM  "Start_time"         ": "  DATETIME
+      
+      DEFINEDFIELDS      = *( (  ABSCISSA     / BEAMLINE
+                               / DSPACING     / EDGEENERGY
+                               / STARTTIME    / ENDTIME
+                               / MUFLUOR      / MUREF       / MUTRANS
+                               / EXT_FIELD    / FIELD_LINE
+                              ) EOL ) FIELD-END
 
 #### B.5.2 &nbsp; Extension Fields
 
->      FIELD-LINE     = DEFINEDFIELDS
->      EXT-FIELD-NAME = WORD  *("-"  WORD)
->      
->      FIELD-LINE     = COMM  FIELD-NAME      ": "  1*WORD   EOL
->      EXT-FIELD      = COMM  EXT-FIELD-NAME  ": "  1*VCHAR  EOL
+      FIELD-LINE     = DEFINEDFIELDS
+      EXT-FIELD-NAME = WORD  *("-"  WORD)
+      
+      FIELD-LINE     = COMM  FIELD-NAME      ": "  1*WORD   EOL
+      EXT-FIELD      = COMM  EXT-FIELD-NAME  ": "  1*VCHAR  EOL
 
 #### B.5.3 &nbsp; All Fields
 
->      FIELDS         =  (FIELD-LINE / EXT-FIELD)(s) FIELD_END
+      FIELDS         =  (FIELD-LINE / EXT-FIELD)(s) FIELD_END
 
 ### B.6 &nbsp; User Comments
 
->      COMMENT-LINE   = COMM  *VCHAR  EOL
->      COMMENTS       = *COMMENT-LINE  HEADER-END
+      COMMENT-LINE   = COMM  *VCHAR  EOL
+      COMMENTS       = *COMMENT-LINE  HEADER-END
 
 ### B.7 &nbsp; Column Labels
 
->      LABEL          = PROPERWORD
->      LABELS         = COMM 1*LABEL  EOL
+      LABEL          = PROPERWORD
+      LABELS         = COMM 1*LABEL  EOL
 
 ### B.8 &nbsp; Data Section
 
->      DATA-LINE      = *FLOAT EOL
->      DATA           = *DATA-LINE
+      DATA-LINE      = *FLOAT EOL
+      DATA           = *DATA-LINE
