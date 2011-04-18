@@ -563,8 +563,6 @@ Multiple occurrences of the same field are discouraged.  When present,
 the value of the last occurrence (reading linearly from the beginning
 of the file) **must** be preserved.
 
-Hi!
-
 <a name="required"></a>
 ### 4.4 &nbsp; Required elements
 
