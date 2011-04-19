@@ -464,7 +464,7 @@ The Column namespace is the mechanism by which XDI files provide hints
 about how to extract useful information from the columns in the data
 section of the file.
 
-1. All fields in this namespace **must* be of the form `Column.N`,
+1. All fields in this namespace **must** be of the form `Column.N`,
 where N represents an integer.  The integer is used to identify a
 particular column in the data file.  The value of a Column field is
 used to indicate the contents of that column.
