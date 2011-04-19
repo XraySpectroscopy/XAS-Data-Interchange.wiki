@@ -1,15 +1,24 @@
 # The XAS Data Interchange Specification
 
-## Ad hoc committee members
+## Data format working group
 
-*Need proper language here to explain the assumption of authority to*
-*do this chore.*
+This document is an effort of an *ad hoc* working group which will
+report to the International X-ray Absorption Society (IXAS) and the
+XAFS Commission of International Union of Crystallography (IUCr-XC).
+The charge of this working group is to propose standards for the
+storage and dissemination of XAS and related data.
 
-1. *Bruce*
-1. *Matt*
-1. *Armando*
-1. *Gerd*
-1. *Darren*
+The participants in this document are
+
+1. Matt NEWVILLE (University of Chicago Center for Advanced Radiation Sources, APS)
+1. Bruce RAVEL (National Institute of Standards and Technology, NSLS)
+1. V. Armando SOLÉ (ESRF)
+1. Gerd WELLENREUTHER (DESY)
+
+We welcome participation.  The efforts of this working group can be
+followed or joined at
+[our mailing list](http://millenia.cars.aps.anl.gov/mailman/listinfo/xasformat)
+or [our Github organization](https://github.com/XraySpectroscopy).
 
 ## 1 &nbsp; Introduction
 
@@ -716,6 +725,13 @@ acquisition system in use at the beamline.
       COLON          = ":"
       VALUE          = *VCHAR
 
+      COLUMN-LABEL   = ( "k" / "r" / "i0" / "chi" /
+                         "itrans"    / "ifluor"    / "irefer"    / 
+                         "mutrans"   / "mufluor"   / "murefer"   / 
+                         "normtrans" / "normfluor" / "normrefer" / 
+			 "chi_mag"   / "chi_pha"   / "chi_re"    / "chi_im" /
+			 "chir_mag"  / "chir_pha"  / "chir_re"   / "chir_im" )
+
       FIELD-END      = COMM  2*"/"  EOL
       HEADER-END     = COMM  2*"-"  EOL
 
@@ -736,6 +752,7 @@ acquisition system in use at the beamline.
 
       ENERGY             = COMM  "Column"   SEPARATOR INTEGER     COLON "energy" ("ev" / "kev")
       ANGLE              = COMM  "Column"   SEPARATOR INTEGER     COLON "angle"  ("degrees" / "radians" / "steps")
+      OTHER-COLUMN       = COMM  "Column"   SEPARATOR INTEGER     COLON COLUMN-LABEL
       STARTTIME          = COMM  "Time"     SEPARATOR "start"     COLON DATETIME
       ENDTIME            = COMM  "Time"     SEPARATOR "end"       COLON DATETIME
       DSPACING           = COMM  "Beamline" SEPARATOR "d-spacing" COLON FLOAT
@@ -746,7 +763,7 @@ acquisition system in use at the beamline.
       FIELD-NAME     = PROPERWORD *(SEPARATOR WORD)
       FIELD-LINE     = COMM  FIELD-NAME  COLON  *VALUE
 
-      FIELDS         = *(  ( ENERGY / ANGLE / STARTTIME / ENDTIME / DSPCAING / FIELD-LINE ) EOL )
+      FIELDS         = *(  ( ENERGY / ANGLE / OTHER_COLUMN / STARTTIME / ENDTIME / DSPACING / FIELD-LINE ) EOL )
 
 #### B.5.3 &nbsp; Fields Subsection
 
