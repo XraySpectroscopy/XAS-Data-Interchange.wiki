@@ -17,7 +17,7 @@
 
 This document describes the XAS Data Interchange Format (hereafter
 referred to as XDI), version 1.0, a simple file format for a single
-X-ray Absorption Spectroscopy (XAS) measurement. We are defining this
+X-ray Absorption Spectroscopy (XAS) measurement.  We are defining this
 format to accomplish the following goals:
 
 1. Establish a common language for transferring data between XAS
@@ -32,10 +32,11 @@ data will require.
 data acquisition systems, data analysis packages, and other
 applications.
 
-1. Provide a mechanism for extracting and preserving a single XAS-like
-data set from a related experiment (for example, A DAFS measurement)
-or from a complex data structure (for example, a database or a
-hierarchical data file used to store a multi-spectral data set).
+1. Provide a mechanism for extracting and preserving a single XAS or
+XAS-like data set from a related experiment (for example, a DAFS or
+inelastic scattering measurement) or from a complex data structure
+(for example, a database or a hierarchical data file used to store a
+multi-spectral data set).
 
 This format is intended to encode single-scan data files with
 metadata.  It is not intended to encode relationships between many XAS
@@ -43,10 +44,10 @@ measurements or between an XAS measurement and other parts of a
 multi-spectral experiment.
 
 In order to fulfill these goals, XDI files provide a flexible,
-consistent representation of information common to all XAS
-experiments. This format is simpler than a format based on XML, HDF,
+consistent representation of information common to many XAS
+experiments.  This format is simpler than a format based on XML, HDF,
 or a database; it yields self-documenting files; and it is easy for
-both humans and computers to read. Its structure is inspired by that
+both humans and computers to read.  Its structure is inspired by that
 of Internet electronic mail, a plain-text data format which has proven
 to be robust, extensible, and enduring.  Due to these advantages, and
 because of our intention to develop free software tools and libraries
@@ -87,9 +88,9 @@ software developers in supporting XDI files.
 
 XDI files contain two sections, a header with information about one
 scan of an XAS experiment and the data collected during that scan. The
-header consists of versioning information, a series of fields that
-contain a single pieces of information, an area for users to store
-comments about the experiment, and a sequence of labels for the
+header section consists of versioning information, a series of fields
+that contain a single pieces of information, an area for users to
+store comments about the experiment, and a sequence of labels for the
 columns of data. The data section contains these columns, with each
 row corresponding to one point of the scan.
 
@@ -102,7 +103,8 @@ with their specifications is found in [Sec. 4.1](#defined_namespaces).
 
 ## 3 &nbsp; Definition of the XAS Data Interchange Format
 
-This section of the XDI specification formally describes the structure of XDI files.
+This section of the XDI specification describes the formal structure
+of XDI files.
 
 ### 3.1 &nbsp; Requirements
 
@@ -124,26 +126,30 @@ used in these grammars is defined in
 [RFC 5234, _BNF for Syntax Specifications Augmented_](http://tools.ietf.org/html/rfc5234).
 Software developers who wish to implement support for XDI files
 themselves will need to familiarize themselves with this notation to
-understand this specification. Section 3 is of particular relevance to
-the notation conventions used in this document. Repetition syntax for
-grammar rules is a bit peculiar and is described in sections
+understand this specification.
+[Section 3](http://tools.ietf.org/html/rfc5234#section-3) is of
+particular relevance to the notation conventions used in this
+document.  Repetition syntax in RFC 5234 is idiosyncratic and is
+described in sections
 [3.6](http://tools.ietf.org/html/rfc5234#section-3.6) and
 [3.7](http://tools.ietf.org/html/rfc5234#section-3.7) of RFC 5234.
-Repetition is very important in this specification.  Here is a short
-summary of the repetition rules from the the RFC:
+Repetition is very important in this specification.  Here is a
+succinct summary of the repetition rules from the the RFC:
 
-* `DIGIT` means one instance of that rule.  `DIGIT` is synonymous with `1DIGIT`
-* `*DIGIT` means one or more repetitions, `2*DIGIT` means two or more repetitions
-* `1*2DIGIT` indicates a range from one to two repetitions
-* `3DIGIT` means 3 repetitions exactly.
+* `DIGIT` means one instance of that rule,  `DIGIT` is synonymous with `1DIGIT`
+* `nDIGIT` means `n` instances exactly, `3DIGIT` means 3 instances exactly.
+* `*DIGIT` means zero or more instances, `n*DIGIT` means `n` or more instances
+* `m*nDIGIT` indicates a range from `m` to `n` repetitions, `1*2DIGIT`
+  indicates one or two instances
 
 The basic rules used throughout this section to define parsing
-constructs are presented in the appendix in B.2 and B.3 (XREF...) as
-part of the complete grammar. All parsing rules that consist of a
-sequence of multi-character tokens **must** be delimited by white
-space unless the tokens of the sequence **may** be unambiguously
-identified.
+constructs are presented in the appendix in [B.2](#core_rules)
+and [B.3](#basic_constructs) as part of the complete grammar.
+All parsing rules that consist of a sequence of multi-character tokens
+**must** be delimited by white space unless the tokens of the sequence
+can be unambiguously identified.
 
+<a name="encoding"></a>
 ### 3.3 &nbsp; Text Encoding
 
 The header and data sections of an XDI file are comprised of
@@ -158,15 +164,15 @@ ISO/IEC 10646. The UTF-8 translation format is defined by
 ### 3.4 &nbsp; Header Section
 
 The header section of an XDI file appears at the beginning of the file
-and is comprised of structured text. Every line of the header **must**
-begin with a comment character and **must** end with an end-of-line
-sequence, both of which are defined below. There are no multi-line
-headers.  Lines **may** be of any length, but users of XDI **should**
-remember that XAS software may be implemented in a programming
-language without dynamic memory allocation (e.g. Fortran) and so
-**should** restrict lines to 2048 characters.  Support for the POSIX,
-Apple, and Microsoft end-of-line conventions is provided to increase
-cross-platform portability.
+and is comprised of structured text.  Every line of the header
+**must** begin with a comment character and **must** end with an
+end-of-line sequence, both of which are defined below. There **shall
+not** be multi-line headers.  Lines **may** be of any length, but
+users of XDI **should** remember that XAS software may be implemented
+in a programming language without dynamic memory allocation
+(e.g. Fortran) and so **should** restrict lines to 2048 characters.
+Support for the POSIX, Apple, and Microsoft end-of-line conventions is
+provided to increase cross-platform portability.
 
         COMM = "#" / ";"
         EOL  = CR / LF / CRLF
@@ -177,10 +183,11 @@ two separators that are **required** when when header sections are
 present.  These are subsections **must** occur in the following
 sequence:
 
-1. The **required** first line of the file is the version line.
+1. The **required** first line of the file is the version line,
+described in [Sec. 3.4.1](#version).
 
 1. This is followed by header fields, which can be defined headers or
-extension headers. These two header types are explained in
+extension headers.  These two header types are explained in
 [Sec. 3.4.2](#headers).  Some headers are **required**, as explained
 in [Sec. 4.4](#required).
 
@@ -191,7 +198,7 @@ present, the `FIELD-END` line **must** also be present.
 
 1. The **optional** comment section is for user-supplied, free-format
 text. Each line begins with a comment character and ends with an
-end-of-line.
+end-of-line.  See [Sec. 3.4.3](#comments).
 
 1. The comment section ends with the **required** `HEADER-END` rule,
 which is a line of dashes which starts with a comment character and
@@ -200,20 +207,23 @@ ends with an end-of-line.
 1. The last line before the data is a line of **optional** column
 labels which identify the columns of data. There should be as many
 labels as there are columns. The label line begins with a comment
-character and ends with an end-of-line.
+character and ends with an end-of-line.  See [Sec. 3.4.4](#labels).
 
 The separator lines (`FIELD-END` and `HEADER-END`) serve specific,
-syntactic purposes in the XDI grammar. The line of dashes is a common
-visual cue denoting the end of the headers and beginning of the
-data. The `FIELD-END` serves to separate and distinguish field lines
-from freely-formatted user comments, which may resemble a header
-fields or other grammatical constructs. Similarly, the `HEADER-END`
-serves to distinguish column labels from user comments, which are
-otherwise grammatically identical elements of the data file.
+syntactic purposes in the XDI grammar.  For the human reader, the line
+of dashes is a visual cue denoting the end of the headers and
+beginning of the data.  The `FIELD-END` serves to separate and
+distinguish field lines from freely-formatted user comments, which may
+resemble a header fields or other grammatical constructs.  Similarly,
+the `HEADER-END` serves to distinguish column labels from user
+comments, which are otherwise grammatically identical elements of the
+data file.
 
         FIELD-END  = COMM 2*"/" EOL
         HEADER-END = COMM 2*"-" EOL
 
+
+<a name="version"></a>
 #### 3.4.1 &nbsp; Version Information
 
 The first line of the XDI header contains the XDI version to which the
@@ -240,7 +250,7 @@ represent the sequence in which applications have manipulated the
 file.
 
         XDI-VERSION   = "XDI/" *DIGIT ". " *DIGIT
-        APPLICATIONS  = VCHAR
+        APPLICATIONS  = *VCHAR
         VERSION       = COMM XDI-VERSION *APPLICATIONS EOL
 
 Note that the XDI major and minor version numbers **must** be treated
@@ -266,25 +276,26 @@ application.
 #### 3.4.2 &nbsp; Header Fields
 
 The lines immediately following the version line of the header contain
-the fields of the header. These fields are arranged in a manner
+the fields of the header.  These fields are arranged in a manner
 similar to the the header of an Internet electronic mail message,
-although XDI fields **shall not** span multiple lines. Each field
+although XDI fields **shall not** span multiple lines.  Each field
 consists of a case-insensitive name, a separating colon, and an
-associated value. When multiple occurrences of the same field are
+associated value.  When multiple occurrences of the same field are
 present the value of the last occurrence **must** be used as the value
 for the field.
 
 Except in the case of a header whose value has a required structure,
-values are assumed to be free-form text.  The defined fields are
-defined in [section 4.1](#defined_namespaces) and the complete
-definition of the `FIELDS` rule may be found in
-[section B.5](#fields_def).  A complete explanation of header fields
-is found in [section 4](#fields).
+values are assumed to be free-form text, as explained in
+[Sec. 3.3](#encoding).  The defined fields are explained in
+[section 4.1](#defined_namespaces) and the complete definition of the
+`FIELDS` rule may be found in [section B.5](#fields_def).  A complete
+explanation of header fields is found in [section 4](#fields).
 
 The header fields subsection is ended with a `FIELD-END` line, which
 consists of a comment character followed by two or more forward slash
 characters (`/`) and ending with an end-of-line character.
 
+<a name="comments"></a>
 #### 3.4.3 &nbsp; User Comments
 
 Following the dividing line at the end of the header fields subsection
@@ -297,18 +308,22 @@ using extension fields for this purpose.
         COMMENT-LINE   = COMM  *VCHAR  EOL
         COMMENTS       = *COMMENT-LINE  HEADER-END
 
-This section may contain no lines of commentary or lines that contain
-no comment text.  This section **must** end with `HEADER-END` dividing
-line, which is a line starting with a comment character and containing
-two or more dashes and ending with an end-of-line character.
+This section may contain zero lines of commentary or empty lines
+containing no text other than the **required** comment character.  An
+empty line **shall** be treated as a zero-length comment line.  This
+section **must** end with a `HEADER-END` dividing line, which is a
+line starting with a comment character and containing two or more
+dashes and ending with an end-of-line character.
 
 When extracting the comment subsection from an XDI file, software
-**may** remove a single leading space and any trailing white space
-from each comment line but **must not** further alter the line’s
+**may** remove no more than one leading space and any trailing white
+space from each comment line but **must not** further alter the line’s
 contents, including any interior whitespace.
 
-Applications **must** preserve all user comment.
+Applications **must** preserve all user comments, including empty
+lines.
 
+<a name="labels"></a>
 #### 3.4.4 &nbsp; Column Labels
 
 The final line of the XDI header contains the labels for each column
@@ -325,8 +340,8 @@ data in the data section.
 Note that each column label **must** be a word and that white space
 delimits the labels. For specific column labels which, in natural
 language, would consist of two or more words, the use of
-[CamelCase](http://en.wikipedia.org/wiki/Camel_case) or underscores is
-**recommended**.
+[CamelCase](http://en.wikipedia.org/wiki/Camel_case), underscores, or
+dashes is **recommended**.
 
 It is **recommended** that the column labels be those labels defined
 in [section 4.2](#columns) for use with the headers in the `Column.`
@@ -340,12 +355,12 @@ floating-point numbers.
 	DATA-LINE      = *FLOAT EOL
 	DATA           = *DATA-LINE
 
-Blank lines in this section **must** be discarded. The number of
-columns **must** be the same for all lines that contain data. Any
-column containing a measurement of times **must** be represented as
-floating point numbers.
+Blank lines in this section **must** be discarded.  The number of
+columns **must** be the same for all lines that contain data.  All
+columns, including columns containing a measurement of time, **must**
+be represented as floating point numbers.
 
-<a name=fields"></a>
+<a name="fields"></a>
 ## 4 &nbsp; XDI Fields
 
 When present, header fields **must** comply with the associated parsing
@@ -392,26 +407,31 @@ fields for both kinds of namespaces **must** observe the grammar shown
 above.
 
 
-<a name=defined_namespaces"></a>
+<a name="defined_namespaces"></a>
 ### 4.1 &nbsp; Defined namespaces
 
 The following namespaces are defined in this specification and are
 used to convey information of common interest to many beamlines and
-applications.  Except for `Beamline.d-spacing`, individual fields are
+applications.  Except for `Beamline.d-spacing`, all fields are
 **optional**.  The extensive use of these optional fields to fully
-identify the provenance of the data is **recommended**.  As discussed
-in [Sec. 4.4](#required), `Beamline.d-spacing` is **required** in a
-valid XDI file.
+identify the provenance of the data is **recommended**.  But the
+number of fields specified is a choice of the developer of a data
+collection system or an application.
 
-A header in a defined namespace **must not** appear more than once
-in a file.
+As discussed in [Sec. 4.4](#required), `Beamline.d-spacing` is
+**required** in a valid XDI file.
+
+A header in a defined namespace **should not** appear more than once
+in a file.  When multiple occurrences of the same field are present
+the value of the last occurrence **must** be used as the value for the
+field.
 
 * **Beamline.** &nbsp; : This namespace conveys information about the
-  beamline at which the data were measured.  `Beamline.d-spacing` is a
-  **required** header.  Some examples:
+  beamline at which the data were measured.  Some examples:
   * `Beamline.name`: The name used to identify the beamline
   * `Beamline.d-spacing`: The d-spacing of the monochromator crystal
-  used to measure the data (see [Sec. 4.4](#required)). 
+  used to measure the data (this header is **required**, see
+  [Sec. 4.4](#required)).
 
 * **Ring.** &nbsp; : This namespace identifies conditions of the
   storage ring.  Specific fields in this namespace are not specified.
@@ -457,7 +477,7 @@ in a file.
   * `Time.start`: The time-stamp of the beginning of a data scan
   * `Time.end`: The time-stamp of the end of a data scan
 
-<a name=columns"></a>
+<a name="columns"></a>
 ### 4.2 &nbsp; The Column namespace
 
 The Column namespace is the mechanism by which XDI files provide hints
@@ -553,6 +573,10 @@ acquisition software at that beamline). This requirement prevents
 field name collisions between different applications and between
 applications and future versions of this specification.
 
+Extnsion field namespaces **must** be chosen not to collide with the
+defined namespaces in [Sec. 4.1](#defined_namespaces) or
+[Sec. 4.2](#columns).
+
 Applications that read XDI files **may** attempt to parse the values
 of extension fields to extract the additional information about the
 scan. They **should** propagate these fields into output files they
@@ -569,7 +593,9 @@ of the file) **must** be preserved.
 #### 4.4.1 &nbsp; Beamline.d-spacing
 
 Correct interpolation of data onto common energy axes over large
-energy ranges requires knowledge of the crystal d-spacing
+energy ranges requires knowledge of the crystal d-spacing.
+
+But ... dispersive...?
 
 #### 4.4.2 &nbsp; Abscissa Column
 
@@ -595,7 +621,7 @@ There are several limitations to the current specification and
 grammar.  Errors can be reported and issues can be suggested at
 [the XDI issue tracker](https://github.com/XraySpectroscopy/XAS-Data-Interchange/issues).
 
-<a name=example"></a>
+<a name="example"></a>
 ## Appendix A &nbsp; Example XDI File
 
 Here is an example of a file conforming to this specification and
@@ -646,13 +672,12 @@ acquisition system in use at the beamline.
 
 [The XDI grammar, in a single file](https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/grammar)
 
-*This section is not up-to-date* BR, 18/04/2011
-
 
 ### B.1 &nbsp; Start rule
 
       XDI            = VERSION FIELDS [COMMENTS] [LABELS] DATA
 
+<a name="core_rules"></a>
 ### B.2 &nbsp; Core rules
 
       OCTET          = %x00-FF             ; 8 bits of data
@@ -671,6 +696,7 @@ acquisition system in use at the beamline.
       WS             = SP  /  HT           ; white space
       EOL            = CR  /  LF  /  CRLF  ; cross-platform end-of-line 
 
+<a name="basic_constructs"></a>
 ### B.3 &nbsp; Basic Constructs
 
       SIGN           = "+"  /  "-"
@@ -679,21 +705,24 @@ acquisition system in use at the beamline.
       INF            = ("i"  /  "I")  ("n"  /  "N")  ("f"  /  "F")
       NAN            = ("n"  /  "N")  ("a"  /  "A")  ("n"  /  "N")
       FLOAT          = [SIGN]  (NUMBER  /  INF  / NAN )
+      INTEGER        = *DIGIT
       DATETIME       = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
       
       TEXT           = %09 / %x20-FF        ; any OCTET except CTLs, including WS
       COMM           = "#" / ";"
       PROPERWORD     = ALPHA  *(ALPHA  /  DIGIT  /  "_" / "-")
-      WORD           = 1*(ALPHA  /  DIGIT  /  "_")
-      MATH           = ["ln"] *("-"  /  "+"  /  "*"  /  "$"  /  "/"  /  "("  /  ")"  DIGIT)
+      WORD           = *(ALPHA  /  DIGIT  /  "_"  /  "-")
+      SEPARATOR      = "."
+      COLON          = ":"
+      VALUE          = *VCHAR
 
       FIELD-END      = COMM  2*"/"  EOL
       HEADER-END     = COMM  2*"-"  EOL
 
-### B.4 &nbsp; Version Information
+### B.4 &nbsp; Version Subsection
 
-      XDI-VERSION    = "XDI/"  1*DIGIT  ". " 1*DIGIT
-      APPLICATIONS   = VCHAR
+      XDI-VERSION    = "XDI/"  1*DIGIT "." 1*DIGIT
+      APPLICATIONS   = VALUE
       VERSION        = COMM  XDI-VERSION  *APPLICATIONS  EOL
 
 <a name="fields_def"></a>
@@ -701,48 +730,36 @@ acquisition system in use at the beamline.
 
 &nbsp;
 
-##### B.5.1 &nbsp; Defined Fields
+##### B.5.1 &nbsp; Defined Fields with specified content
 
 &nbsp;
 
-      ABSCISSA           = COMM  "Abscissa"           ": "  MATH
-      BEAMLINE           = COMM  "Beamline"           ": "  1*WORD
-      DSPACING           = COMM  "D_spacing"          ": "  FLOAT
-      EDGEENERGY         = COMM  "Edge_energy"        ": "  FLOAT
-      ENDTIME            = COMM  "End_time"           ": "  DATETIME
-      MUFLUOR            = COMM  "Mu_fluorescence"    ": "  MATH
-      MUREF              = COMM  "Mu_reference"       ": "  MATH
-      MUTRANS            = COMM  "Mu_transmission"    ": "  MATH
-      STARTTIME          = COMM  "Start_time"         ": "  DATETIME
-      
-      DEFINEDFIELDS      = *( (  ABSCISSA     / BEAMLINE
-                               / DSPACING     / EDGEENERGY
-                               / STARTTIME    / ENDTIME
-                               / MUFLUOR      / MUREF       / MUTRANS
-                               / EXT_FIELD    / FIELD_LINE
-                              ) EOL ) FIELD-END
+      ENERGY             = COMM  "Column"   SEPARATOR INTEGER     COLON "energy" ("ev" / "kev")
+      ANGLE              = COMM  "Column"   SEPARATOR INTEGER     COLON "angle"  ("degrees" / "radians" / "steps")
+      STARTTIME          = COMM  "Time"     SEPARATOR "start"     COLON DATETIME
+      ENDTIME            = COMM  "Time"     SEPARATOR "end"       COLON DATETIME
+      DSPACING           = COMM  "Beamline" SEPARATOR "d-spacing" COLON FLOAT
 
-#### B.5.2 &nbsp; Extension Fields
+#### B.5.2 &nbsp; Generic Fields
 
-      FIELD-LINE     = DEFINEDFIELDS
-      EXT-FIELD-NAME = WORD  *("-"  WORD)
-      
-      FIELD-LINE     = COMM  FIELD-NAME      ": "  1*WORD   EOL
-      EXT-FIELD      = COMM  EXT-FIELD-NAME  ": "  1*VCHAR  EOL
 
-#### B.5.3 &nbsp; All Fields
+      FIELD-NAME     = PROPERWORD *(SEPARATOR WORD)
+      FIELD-LINE     = COMM  FIELD-NAME  COLON  *VALUE
 
-      FIELDS         =  (FIELD-LINE / EXT-FIELD)(s) FIELD_END
+      FIELDS         = *(  ( ENERGY / ANGLE / STARTTIME / ENDTIME / DSPCAING / FIELD-LINE ) EOL )
 
-### B.6 &nbsp; User Comments
+#### B.5.3 &nbsp; Fields Subsection
 
-      COMMENT-LINE   = COMM  *VCHAR  EOL
+      FIELD-SUBSECTION  = FIELDS FIELD-END
+
+### B.6 &nbsp; User Comments Subsection
+
+      COMMENT-LINE   = COMM  *VALUE  EOL
       COMMENTS       = *COMMENT-LINE  HEADER-END
 
-### B.7 &nbsp; Column Labels
+### B.7 &nbsp; Column Labels Subsection
 
-      LABEL          = PROPERWORD
-      LABELS         = COMM 1*LABEL  EOL
+      LABELS         = COMM *WORD EOL
 
 ### B.8 &nbsp; Data Section
 
