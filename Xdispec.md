@@ -284,14 +284,13 @@ application.
 <a name="headers"></a>
 #### 3.4.2 &nbsp; Header Fields
 
-The lines immediately following the version line of the header contain
-the fields of the header.  These fields are arranged in a manner
-similar to the the header of an Internet electronic mail message,
-although XDI fields **shall not** span multiple lines.  Each field
-consists of a case-insensitive name, a separating colon, and an
-associated value.  When multiple occurrences of the same field are
-present the value of the last occurrence **must** be used as the value
-for the field.
+Immediately following the version line is the header fields
+subsection.  These fields are arranged in a manner similar to the the
+header of an Internet electronic mail message, although XDI fields
+**shall not** span multiple lines.  Each field consists of a
+case-insensitive name, a separating colon, and an associated value.
+When multiple occurrences of the same field are present the value of
+the last occurrence **must** be used as the value for the field.
 
 Except in the case of a header whose value has a required structure,
 values are assumed to be free-form text, as explained in
@@ -506,7 +505,8 @@ defined column labels is given below.
 1. A header defining the abscissa of the data is **required**.  Data
 may be stored using any reasonable units for the abscissa, but that
 choice of units **must** be identified.  Reasonable abscissa choices
-include energy (in units of eV or keV) or angle (in units of degrees,
+include energy (in units of eV or keV), pixel (appropriate for
+dispersive detection of XAS), or angle (in units of degrees,
 radians, or motor steps).  eV units are **recommended**.  If units of
 motor steps are chosen, then adequate information **must** be provided
 via headers in the `Optics.` namespace to translate the abscissa into
@@ -528,7 +528,7 @@ in various stages of data processing (&mu;(E), normalized &mu;(E),
 
 	COL_LABEL    Meaning                              choice of units (if required)
 	--------------------------------------------------------------------------------------
-	energy       mono energy                          eV / keV
+	energy       mono energy                          eV / keV / pixel
 	angle        mono angle                           degrees / radians / steps
 
 	i0           monitor intensity
@@ -599,22 +599,46 @@ of the file) **must** be preserved.
 <a name="required"></a>
 ### 4.4 &nbsp; Required elements
 
-#### 4.4.1 &nbsp; Beamline.d-spacing
+The following is a summary of the **required** elements of an XDI file:
 
-Correct interpolation of data onto common energy axes over large
-energy ranges requires knowledge of the crystal d-spacing.
+1. The first line of the file **must** contain version information.
+See [section 3.4.1](#version).
 
-But ... dispersive...?
+1. The column containing the the abscissa of the data and the units of
+the abscissa **must** be identified by a header field in the `Column.`
+namespace.  For example, if the first column of the data file contains
+energy in eV units, the following header field **must** appear in the
+file: `# Column.1: energy eV`.  
 
-#### 4.4.2 &nbsp; Abscissa Column
+1. The `Beamline.d-spacing` header field **must** be specified.  The
+only exception to this is a data file containing raw data measured in
+a dispersive mode using a polychromator or a plasma source.  In that
+case, the abscissa column **must** be identified as having *pixel*
+units and it is **recommended** that adequate metadata be provided
+among the header fields to convert pixel value to energy.
 
-* In absence of a header in `Column.` namespace, assume first column is
-the abscissa and that the units are eV. (although, intuiting
-anscissa units is usually possible).
+1. If user comments (see [Sec. 3.4.3](#comments)) are present in the
+header, the `FIELD-END` line **must** be present to separate headers
+from user comments.
 
-or
+1. The `HEADER-END` line **must** be present.
 
-* Absence of abscissa header makes file invalid.
+1. A data section **must** be present and each line of data **must**
+contain the same number of data fields and each field **must** be
+interpretable as a floating point number.
+
+All other content is **optional**.  When present certain content
+**must** meet further requirements.
+
+* Headers containing time stamps, such as `Time.start` and `Time.end`
+  **must** use the time stamp format of
+  [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm).
+
+* Headers in the `Column.` namespace **must** use the words in the
+  table in [Sec. 4.2](#columns) as values identifying the column types
+  given in that table.  Energy units **must** be one of the units
+  specified in that table.
+
 
 ### 4.5 &nbsp; Grammar for the Header Fields
 
@@ -626,8 +650,9 @@ complete definition of the header fields.
 
 ## 5. &nbsp; Outstanding Issues
 
-There are several limitations to the current specification and
-grammar.  Errors can be reported and issues can be suggested at
+There are several open areas of discussion for the current
+specification and grammar.  Errors can be reported and issues can be
+suggested at
 [the XDI issue tracker](https://github.com/XraySpectroscopy/XAS-Data-Interchange/issues).
 
 <a name="example"></a>
@@ -635,7 +660,7 @@ grammar.  Errors can be reported and issues can be suggested at
 
 Here is an example of a file conforming to this specification and
 providing substantial metadata. This was edited by hand from a real
-data file measured at beamline ID10 at the APS in 2005. The lines
+data file measured at beamline 10ID at the APS in 2005. The lines
 beginning `MX.` are extension fields denoting parameters of the MX data
 acquisition system in use at the beamline.
 
@@ -714,7 +739,7 @@ acquisition system in use at the beamline.
       INF            = ("i"  /  "I")  ("n"  /  "N")  ("f"  /  "F")
       NAN            = ("n"  /  "N")  ("a"  /  "A")  ("n"  /  "N")
       FLOAT          = [SIGN]  (NUMBER  /  INF  / NAN )
-      INTEGER        = *DIGIT
+      INTEGER        = 1*DIGIT
       DATETIME       = 4DIGIT  "-"  2DIGIT  "-"  2DIGIT "T" 2DIGIT  ":"  2DIGIT  ":"  2DIGIT
       
       TEXT           = %09 / %x20-FF        ; any OCTET except CTLs, including WS
@@ -750,7 +775,7 @@ acquisition system in use at the beamline.
 
 &nbsp;
 
-      ENERGY             = COMM  "Column"   SEPARATOR INTEGER     COLON "energy" ("ev" / "kev")
+      ENERGY             = COMM  "Column"   SEPARATOR INTEGER     COLON "energy" ("ev" / "kev" / "pixel")
       ANGLE              = COMM  "Column"   SEPARATOR INTEGER     COLON "angle"  ("degrees" / "radians" / "steps")
       OTHER-COLUMN       = COMM  "Column"   SEPARATOR INTEGER     COLON COLUMN-LABEL
       STARTTIME          = COMM  "Time"     SEPARATOR "start"     COLON DATETIME
