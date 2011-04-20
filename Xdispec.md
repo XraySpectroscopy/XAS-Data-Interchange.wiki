@@ -485,6 +485,65 @@ field.
   * `Time.start`: The time-stamp of the beginning of a data scan
   * `Time.end`: The time-stamp of the end of a data scan
 
+
+********
+
+__Matt's half-baked suggestions for name space categories__ :
+
+* **Facility.** &nbsp; : This namespace conveys information about the x-ray source used for the data collection.  Some examples:
+  * `Facility.name`: The name used to identify the facility (storage ring)
+  * `Facility.energy`: Energy of the stored current for a storage ring
+  * `Facility.current`: Amount of current stored for a storage ring
+  * `Facility.xray_source`: x-ray source type 
+  * `Facility.undulator_taper`: The extent of taper applied to an undulator source
+  * `Facility.critical_energy`: The critical energy of the x-ray source
+
+* **Beamline.** &nbsp; : This namespace conveys information about the
+  beamline at which the data were measured.  Some examples:
+  * `Beamline.name`: The name used to identify the beamline
+  * `Beamline.collimation`: Describes the state of a collimating mirror
+  * `Beamline.detuning`: Describes the detuning state of the mono second crystal
+  * `Beamline.focusing`: Describes the state of a focusing mirror
+  * `Beamline.harmonic-rejection`: Describes the state of a harmonic rejection mirror
+  * Other things conveyed in the `Beamline.` namespace might be the
+    details of a four-bounce monochromator, the use of asymmetric
+    crystals, the details of a polychromator, the state of filters
+    inserted in the beam, and so on. 
+
+* **Monochromator.** &nbsp; : This namespace conveys information about the
+    monochromator used.  Some examples:
+  * `Monochromator.name`: description of monochromator crystal and cut.
+  * `Monochromator.dspacing`: The d-spacing of the monochromator crystal
+    used to measure the data (MN: I think this should not be required
+    unless there is a column labeled "Angle" )
+
+* **Sample.** &nbsp; : This identifies properties of the sample for
+  which data is contained in the file.  Specific fields in this
+  namespaceare not specified.  Some examples:
+  * `Sample.name`: A description of the sample
+  * `Sample.formula`: The stoichiometric formula of the sample
+  * `Sample.preparation`: How the sample was prepared for mounting in the beam, e.g. "powder on tape"
+  * `Sample.reference`: What material is used in a reference channel
+
+* **Detectors.** &nbsp; : This namespace is used to describe detectors used in the measurement.  Some examples:
+  * `Detectors.i0`: Description of I0 detector
+  * `Detectors.ifluor`: Description of fluorescence detector
+  * MN: Perhaps the suffixes here should be required to be in the "list of allowed column names"?
+
+
+* **Scan.** &nbsp; : This namespace is used to specify scan parameters and information.  Note that times  **must** be specified according to the time stamp specification  given in
+  [ISO 8601](http://www.iso.org/iso/support/faqs/faqs_widely_used_standards/widely_used_standards_other/date_and_time_format.htm).
+  An XDI file is non-compliant if time stamps are not ISO 8601
+  compliant.
+  * `Scan.mode`:    A description of whether this was a step or quick-scan.
+  * `Scan.n_ranges`:    The number of independent step sequences for step scans
+  * `Scan.start_time`: The time-stamp of the beginning of a data scan
+  * `Scan.stop_time`: The time-stamp of the end of a data scan
+
+
+
+********
+
 <a name="columns"></a>
 ### 4.2 &nbsp; The Column namespace
 
