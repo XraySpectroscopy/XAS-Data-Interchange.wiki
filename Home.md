@@ -9,6 +9,7 @@ The intention of XDI is to specify a mechanism for encoding metadata and data fo
 ## The XDI Specification
 
  * [[XDISpec]]: This is the text of the XAS Data Interchange specification
+ * [[Dictionary-metadata]]: The dictionary of metadata for use with XDI
  * RFCs and other specifications referenced in the specification:
     - [RFC 2119.3, _Key words for use in RFCs to Indicate Requirement Levels_](http://www.ietf.org/html/rfc2119)
     - [RFC 52344, _BNF for Syntax SpeciﬁcationsAugmented_](http://tools.ietf.org/html/rfc5234)
