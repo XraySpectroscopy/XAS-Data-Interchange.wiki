@@ -439,6 +439,8 @@ above.
 <a name="defined_namespaces"></a>
 ### 4.1 &nbsp; Defined namespaces
 
+See the [[Dictionary-of-metadata]] for the current list of defined namespace and defined metadata.
+
 The following namespaces are defined in this specification and are
 used to convey information of common interest to many beamlines and
 applications.  Except for `Element.symbol`, `Element.edge`, and
