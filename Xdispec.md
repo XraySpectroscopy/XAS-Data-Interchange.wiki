@@ -25,9 +25,11 @@ or [our Github organization](https://github.com/XraySpectroscopy).
 ### 1.1 &nbsp; Purpose
 
 This document describes the XAS Data Interchange Format (hereafter
-referred to as XDI), version 1.0, a simple file format for a single
-X-ray Absorption Spectroscopy (XAS) measurement.  We are defining this
-format to accomplish the following goals:
+referred to as XDI), version 1.0.0, a simple file format for a single
+X-ray Absorption Spectroscopy (XAS)
+measurement. ([See section 3.4.1](#version) for an explanation of the
+versioning scheme.)  This format intends to accomplish the
+following goals:
 
 1. Establish a common language for transferring data between XAS
 beamlines, XAS experimenters, data analysis packages, web
@@ -60,22 +62,20 @@ both humans and computers to read.  Its structure is inspired by that
 of Internet electronic mail, a plain-text data format which has proven
 to be robust, extensible, and enduring.  Iy can be read easily by many
 existing programs for XAS and other data analysis and by many
-scientifc plotting programs.  Due to these advantages, and because of
-our intention to develop free software tools and libraries that
-support XDI, we hope that this file format described in this
-specification will see wide adoption in the XAS community.
+scientifc plotting programs.
 
 ### 1.2 &nbsp; Scope
 
-We do not intend this specification to dictate the file formats used
-by data acquisition systems during XAS experiments, although this is
-certainly a suitable format for that purpose. Any attempt to do so
+It is not the intent of this specification to dictate file formats
+used by data acquisition systems during XAS experiments, although this
+is certainly a suitable format for that purpose. Any attempt to do so
 would be unreasonable due to the number of different data acquisition
 systems currently deployed at synchrotrons around the world, the
 variety of experiments performed at these installations, and the
-continuing development of new experimental techniques. Instead, this
-specification addresses the representation of a single scan of XAS
-data after an experiment has been completed.
+continuing development of new experimental techniques.  
+
+*This specification addresses the representation of a single scan of
+ XAS data after an experiment has been completed.*
 
 A beamline which adopts this specification shall either use this
 format as its native file format or shall provide their users with
@@ -84,16 +84,15 @@ short, they will send their users home with their XAS data stored in
 this format. We intend to encourage this practice by developing tools
 for reading, editing, writing, and validating XDI files. Beamlines may
 choose to modify their data acquisition systems to write data using
-this format in situations where that would be appropriate. We plan to
-assist in this effort by developing libraries for popular programming
-languages which can read, manipulate, and write XDI files.
+this format in situations where that would be appropriate. Libraries
+will be developed for many popular programming languages to read,
+validate, manipulate, and write XDI files.
 
 With their experiment data stored in XDI files, users will want data
 analysis packages and other applications which are capable of reading
 this format. It is our hope that, as this specification gains wider
 adoption, users will ultimately be freed from the responsibility of
-understanding file formats.  With these aims in mind, we shall assist
-software developers in supporting XDI files.
+understanding peculiar, poorly documented file formats.
 
 ## 2 &nbsp; The contents of the XDI file
 
@@ -334,7 +333,7 @@ This section may contain zero lines of commentary or empty lines
 containing no text other than the **required** comment character.  An
 empty line **must** be treated as a zero-length comment line.  This
 section **must** end with a `HEADER-END` dividing line, which is a
-line starting with a comment character and containing two or more
+line starting with a comment character and containing three or more
 dashes and ending with an end-of-line character.
 
 When extracting the comment subsection from an XDI file, software
@@ -499,44 +498,14 @@ looks something like this: `# Column.1: energy eV`.
 All other headers in the Column namespace **must** provide one value
 -- the column label -- and **may** provide the corresponding units.
 
-Here is a list of defined column labels and their meanings along with
-unit definitions for the abscissa.  Along with column labels defining
-the abscissa and various detectors, labels for representing EXAFS data
-in various stages of data processing (&mu;(E), normalized &mu;(E),
-&chi;(k), the Fourier transform of &chi;(k), or the Fourier filter of
-&chi;(k)) are provided.
-
-
-	COL_LABEL    Meaning                              choice of units (if required)
-	--------------------------------------------------------------------------------------
-	energy       mono energy                          eV / keV / pixel
-	angle        mono angle                           degrees / radians / steps
-
-	i0           monitor intensity
-	itrans       transmission intensity
-	ifluor       fluorescence intensity
-	irefer       reference intensity
-
-	mutrans      mu transmission
-	mufluor      mu fluorescence
-	murefer      mu reference
-	normtrans    normalized mu transmission
-	normfluor    normalized mu fluorescence
-	normrefer    normalized mu reference
-
-	k            wavenumber
-	chi          EXAFS
-	chi_mag      magnitude of Filtered chi(k)
-	chi_pha      phase of Filtered chi(k)
-	chi_re       real part of Filtered chi(k)
-	chi_im       imaginary part of Filtered chi(k)
-
-	r            radial distance
-	chir_mag     magnitude of FT[chi(k)]
-	chir_pha     phase of FT[chi(k)]
-	chir_re      real part of FT[chi(k)]
-	chir_im      imaginary part of FT[chi(k)]
-
+A list of column labels and their meanings along with unit definitions
+for the abscissa are defined in the
+[Dictionary of metadata](Dictionary-of-metadata).  Any such array
+included in an XDI file must use those label definitions. Along with
+column labels defining the abscissa and various detectors, labels for
+representing EXAFS data in various stages of data processing (&mu;(E),
+normalized &mu;(E), &chi;(k), the Fourier transform of &chi;(k), or
+the Fourier filter of &chi;(k)) are provided.
 
 
 <a name="extension"></a>
@@ -653,22 +622,24 @@ acquisition system in use at the beamline.
 
 
         # XDI/1.0 MX/2.0
-        # Beamline.name: APS 10ID
-        # Beamline.edge-energy: 7112.00
-        # Beamline.d-spacing: 3.1356
-        # Ring.energy: 7.00
-        # Source.type: undulator a
-        # Source.undulator-harmonic: 1
-        # Time.start 2005-03-08T20:08:57
-        # Optics.crystal: Si 111
-        # Optics.collimation: none
-        # Optics.focusing: none
-        # Optics.harmonic-rejection: flat Rh-coated mirror
+        # Element.symbol: Fe
+        # Element.edge: K
         # Column.1: energy eV
         # Column.2: i0
         # Column.3: itrans
         # Column.4: ifluor
         # Column.5: irefer
+		# Facility.name: APS 
+        # Facility.energy: 7.00
+        # Facility.xray_source: APS Undulator A
+        # Scan.start_time: 2005-03-08T20:08:57
+        # Mono.name: Si 111
+        # Mono.d-spacing: 3.1356
+        # Beamline.name: 10ID
+        # Beamline.undulator-harmonic: 1
+        # Beamline.collimation: none
+        # Beamline.focusing: none
+        # Beamline.harmonic-rejection: flat Rh-coated mirror
         # MX.Num-regions: 1
         # MX.SRB: 6900
         # MX.SRSS: 0.5
@@ -676,11 +647,11 @@ acquisition system in use at the beamline.
         # MX.Settling-time: 0
         # MX.Offsets: 11408.00 11328.00 13200.00 10774.00
         # MX.Gains: 8.00 7.00 7.00 9.00
-        #///
+        #///////////////////////////////////////////////////
         # Fe K-edge, Lepidocrocite powder on kapton tape, RT
         # 4 layers of tape
         # exafs, 20 invang
-        #---
+        #---------------------------------------------------
         # energy i0 itrans ifluor irefer
         6899.9609 48120 19430 2250 54540
         6900.1421 48390 19540 2260 54860
@@ -741,8 +712,8 @@ acquisition system in use at the beamline.
                          "itrans"    / "ifluor"    / "irefer"    / 
                          "mutrans"   / "mufluor"   / "murefer"   / 
                          "normtrans" / "normfluor" / "normrefer" / 
-			 "chi_mag"   / "chi_pha"   / "chi_re"    / "chi_im" /
-			 "chir_mag"  / "chir_pha"  / "chir_re"   / "chir_im" )
+                         "chi_mag"   / "chi_pha"   / "chi_re"    / "chi_im" /
+			             "chir_mag"  / "chir_pha"  / "chir_re"   / "chir_im" )
 
       FIELD-END      = COMM  3*"/"  EOL
       HEADER-END     = COMM  3*"-"  EOL
