@@ -8,9 +8,6 @@ includes:
 1. Thw units of the datum
 1. The format of representing its value
 
-Note that elements of the tag name are separated by period characters.
-This is consistent with the [XDI specification](Xdispec).
-
 Words used to signify the requirements in the specification **shall**
 follow the practice of
 [RFC 2119](http://www.ietf.org/rfc/rfc2119.txt).
@@ -30,9 +27,33 @@ each meaningful concept.  This effort must take a broad view,
 capturing metadata concepts as broadly as they are used in the
 community.  This effort must also be open ended in that there must be
 a mechanism for providing new forms of metadata not considered up
-front.
+front.  This effort is intended to serve as the XAS metadata
+dictionary for other data format types, for instance a database format
+for libraries of XAS spectra or a hierarchical format for
+multi-spectral datasets.
+
+## The XDI syntax
+
+This dictionary has been developed along with the
+[XDI specification](Xdispec).  Any examples given in this dictionary
+use the **recommended** XDI syntax.  The metadata name consists of the
+capitalized namespace, followed by a dot, followed by a keyword.  Here
+is an example: `Element.symbol`.  When appearing in an XDI file to
+convey a metadata value, the line begins with a comment token and
+end with an end-of-line token.  A colon is the delimiting token
+between the metadata name and its value.  Here is an example:
+
+       # Element.name: Cu
+
 
 ## The format of the value
+
+This section needs work.
+
+* Specified format
+* Word/number + units, with whitespace separating the value and the unit
+* Word/number (+ units), unit may not be required
+* Free form, test should be stored verbatim
 
 Decisions must be made about character sets and internationalization.  Among other decisions:
 
@@ -40,6 +61,10 @@ Decisions must be made about character sets and internationalization.  Among oth
 1. Representations of numerical values and special data types like timestamps.
 1. Standards for identifying facilities and beamlines
 1. Representations of deeply nested data
+1. Empty values?
+1. Define "float" -- see IEEE 754
+
+Explain what "free format string" means.
 
 # The dictionary
 
@@ -48,9 +73,17 @@ Decisions must be made about character sets and internationalization.  Among oth
 The purpose of namespaces is to provide sensible, widely understood,
 semantic groupings of defined metadata tags.  All tags associated with
 conveying information about sample preparation and the measurement
-environment of the sample belong in the _Sample_ namespace.
-Similarly, all tags associated with the configuration of the beamline
-optics belong in the _Beamline_ namespace.
+environment of the sample belong in the _Sample_ namespace, all tags
+associated with the configuration of the beamline optics belong in the
+_Beamline_ namespace, and so on.
+
+Namespaces are strings composed of a subset of the ASCII character
+set.  The first character **must** be a letter.  The remaining
+characters **must** be letters, numbers, underscores, or dashes.
+Letters are ASCII 65 through 90 (`A-Z`) and ASCII 97-122 (`a-z`).
+Numbers are ASCII 48-57 (`0-9`).  Underscore (`_`) is ASCII 95 and
+dash (`-`) is ASCII 45.  The namespace **must* be interpreted as case
+insentitive.
 
 Here is a list of all defined semantic groupings:
 
@@ -62,8 +95,6 @@ Here is a list of all defined semantic groupings:
 1. _Scan_: Tags related to the parameters of the scan
 1. _Element_: Tags related to the absorbing atom
 1. _Column_: Tags used for identifying the data columns and their units
-
-
 
 Below, specific members of these namespaces are defined.  The
 definitons are not exclusive.  Other metadata can be placed in these
@@ -78,9 +109,19 @@ below **must** be observed.
 
 ***
 
+## Keywords
+
+Keywrods are the words used to denote a specific entry in a namespace.
+
+Keywords are strings composed of a subset of the ASCII character set.
+All characters **must** be letters, numbers, underscores, or dashes.
+The keyword **must* be interpreted as case insentitive.
+
+***
+
 ## Required metadata
 
-Three items that are essential to the interchange and successful
+Three items are essential to the interchange and successful
 interpretation of XAS data. These are **required** in all files using
 the [XDI specification](Xdispec).
 
@@ -102,7 +143,9 @@ the [XDI specification](Xdispec).
  * The absorption edge measured.  See above.  See `Element.edge`.
 
 Most other metadata definitions that follow are **optional** for use
-with XDI.  Some are **recommended** for use with XDI.
+with XDI.  Some are **recommended** for use with XDI.  The
+**recommended** metadata convey information that is of substantive
+value to the interpretation of the data.
 
 
 ***
@@ -118,13 +161,13 @@ with XDI.  Some are **recommended** for use with XDI.
 * **Namespace:** `Facility` -- **Tag:** `energy`
    * Description: The energy of the current in the storage ring.
    * Units: GeV, MeV
-   * Format: float units
+   * Format: float + units
 
 * **Namespace:** `Facility` -- **Tag:** `current`
    * Description: The amount of stored current in the storage ring at
      the beginning of the scan.
    * Units: mA, A
-   * Format: float units
+   * Format: float + units
 
 * **Namespace:** `Facility` -- **Tag:** `source`
    * Description: A string identifying the source of X-ray generation,
@@ -143,22 +186,22 @@ with XDI.  Some are **recommended** for use with XDI.
    * Description: The name by which the beamline is known. This is
      **recommended** for use with XDI.
    * Units: none
-   * Format: free form string
+   * Format: free format string
 
 * **Namespace:** `Beamline` -- **Tag:** `collimation`
    * Description: A concise statement of how beam collimation is provided
    * Units: none
-   * Format: free form string
+   * Format: free format string
 
 * **Namespace:** `Beamline` -- **Tag:** `focusing`
    * Description: A concise statement about how beam focusing is provided
    * Units: none
-   * Format: free form string
+   * Format: free format string
 
 * **Namespace:** `Beamline` -- **Tag:** `harmonic_rejection`
    * Description: A concise statement about how harmonic rejection is accomplished
    * Units: none
-   * Format: free form string
+   * Format: free format string
 
 
 ***
@@ -169,7 +212,7 @@ with XDI.  Some are **recommended** for use with XDI.
    * Description: A string identifying the material and diffracting
      plane or grating spacing of the monochromator
    * Units: none
-   * Format: string
+   * Format: free format string
 
 * **Namespace:** `Mono` -- **Tag:** `d_spacing`
    * Description: The known d-spacing of the monochromator under
@@ -180,7 +223,8 @@ with XDI.  Some are **recommended** for use with XDI.
    * Format: float
 
 This is the appropriate namespace for parameters of an energy
-dispersive polychromator.
+dispersive polychromator.  Such parameters may be defined in future
+versions of this dictionary.
 
 ***
 
@@ -189,22 +233,22 @@ dispersive polychromator.
 * **Namespace:** `Detector` -- **Tag:** `i0`
    * Description: A description of how the incident flux was measured
    * Units: none
-   * Format: string
+   * Format: free format string
 
 * **Namespace:** `Detector` -- **Tag:** `it`
    * Description: A description of how the tranmission flux was measured
    * Units: none
-   * Format: string
+   * Format: free format string
 
 * **Namespace:** `Detector` -- **Tag:** `if`
    * Description: A description of how the fluorescence flux was measured
    * Units: none
-   * Format: string
+   * Format: free format string
 
 * **Namespace:** `Detector` -- **Tag:** `ir`
    * Description: A description of how the reference flux was measured
    * Units: none
-   * Format: string
+   * Format: free format string
 
 (The formatting for this namespace may require attention.  This was
 one of the areas for which James advocated the use of tables.)
@@ -223,7 +267,7 @@ one of the areas for which James advocated the use of tables.)
      sample.  This is intended for interoperation with a database or
      with laboratory management software.
    * Units: none
-   * Format: number or free format string
+   * Format: free format string
 
 * **Namespace:** `Sample` -- **Tag:** `stoichiometry`
    * Description: The stoichiometric formula of the measured sample 
@@ -238,16 +282,18 @@ one of the areas for which James advocated the use of tables.)
 * **Namespace:** `Sample` -- **Tag:** `experimenters`
    * Description: The names of the experimenters present for the measurement
    * Units: none
-   * Format: free form text
+   * Format: free format string
 
 * **Namespace:** `Sample` -- **Tag:** `temperature`
    * Description: The temperature at which the sample was measured
    * Units: degrees K, degrees C
-   * Format: float units
+   * Format: float + units
 
 The Sample namespace is rather open-ended.  It is probably impossible to anticipate all the kinds of sample-related metadata that may be useful to attach to data.  That said, it would be useful to suggest tags for a number of common kinds of extrinsic parameters.
 
-Here are some other possible tags denoting extrinsic parameters of the experiment along the line of `Sample.temperature`.
+Here are some other possible tags denoting extrinsic parameters of the
+experiment along the line of `Sample.temperature`.  These may be added
+as defined fields in future versions of the XDI specification.
 
 * `Sample.pressure`
 * `Sample.ph`
@@ -281,15 +327,13 @@ Here are some other possible tags denoting extrinsic parameters of the experimen
    * Units: time
    * Format: [ISO 8601 specification for combined dates and times](http://en.wikipedia.org/wiki/ISO_8601#Combined_date_and_time_representations)
 
-
 * **Namespace:** `Scan` -- **Tag:** `edge_energy`
-   * Description: The measured absorption edge.
+   * Description: The absorption edge as used in the data acquisition software.
    * Units: eV (**recommended**), keV, inverse &Aring;
-   * Format: float units
-
+   * Format: float + units
 
 This is the appropriate namespace for any parameters associated with
-scan parameters, such as integration times, scanbn boundaries, or step
+scan parameters, such as integration times, scan boundaries, or step
 sizes.
 
 
@@ -323,7 +367,7 @@ sizes.
   
            K L L1 L2 L3  M M1 M2 M3 M4 M5 N N1 N2 N3 N4 N5 N6 N7 O O1 O2 O3 O4 O5 O6 O7
 
-    See table 10.10 at [IUPAC notation for X-ray absorption edges](http://old.iupac.org/publications/analytical_compendium/Cha10sec348.pdf) for further explanation.  The use of the generic edges _L_, _M_, _N_, and _O_ is discouraged, but **may** be used for spectra spanning multiple edges.
+     See table 10.10 at [IUPAC notation for X-ray absorption edges](http://old.iupac.org/publications/analytical_compendium/Cha10sec348.pdf) for further explanation.  The use of the generic edges _L_, _M_, _N_, and _O_ is discouraged, but **may** be used for spectra spanning multiple edges.
 
 
 * **Namespace:** `Element` -- **Tag:** `reference`
@@ -356,13 +400,13 @@ All tags in the `Column` namespace **must** be integers.
    * Description: A description of the abscissa array for the measured
      data.  This is **recommended** for use with XDI.
    * Units: eV (**recommended**), keV, pixel, angle in degrees, angle in radians, step
-   * Format: word units
+   * Format: word + units
 
 * **Namespace:** `Column` -- **Tag:** `N`
    * Description: A description of the Nth column of the measured
      data.  This is **recommended** for use with XDI.
    * Units: as needed
-   * Format: word (units)
+   * Format: word (+ units)
 
 
 The following labels are defined for common array types.  `Column.N`

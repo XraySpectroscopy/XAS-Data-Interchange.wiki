@@ -155,10 +155,12 @@ The header and data sections of an XDI file are comprised of
 structured [US-ASCII text](http://en.wikipedia.org/wiki/ASCII). Header
 field values that are "free-form" or "text" may contain UTF-8 encoded
 Unicode text, although Unicode support in applications that use XDI
-files should not be assumed.  The US-ASCII coded character set is
-defined formally by ANSI X3.4-186.  The Universal Character Set
-(Unicode) is defined by ISO/IEC 10646.  The UTF-8 translation format
-is defined by [IETF RFC 3629](http://tools.ietf.org/html/rfc3629).
+files should not be assumed, particularly those written in languages
+with weak or non-existent Unicode suport (e.g. Fortran).  The US-ASCII
+coded character set is defined formally by ANSI X3.4-186.  The
+Universal Character Set (Unicode) is defined by ISO/IEC 10646.  The
+UTF-8 translation format is defined by
+[IETF RFC 3629](http://tools.ietf.org/html/rfc3629).
 
 <a name="header_structure"></a>
 ### 3.4 &nbsp; Structure of the Header Section
@@ -178,7 +180,7 @@ and is comprised of structured text.
 
 Header lines are subdivided into four subsections -- versioning
 information, header fields, user comments, and column labels -- with
-two separator lines, one of which is always **required**.  These are
+two separator lines, one of which is always **required**.  These
 subsections **must** occur in the following sequence:
 
 1. The **required** first line of the file is the version line,
@@ -189,21 +191,18 @@ extension headers.  These two header types are explained in
 [Sec. 3.4.2](#headers).  Some headers are **required**, as explained
 in [Sec. 4.4](#required).
 
-1. The header lines are separated from the user comments by a line
-that begins with a comment token, followed by optional white space,
-followed by the field-end token, followed by an end-of-line.  If the
-comment section is present, this separator line **must** also be
-present.  If the comment sectionn is absent, the header lines **may**
-terminate with the end-of-header line.
+1. The header lines are separated from the user comments by the
+field-end line.  If the comment section is present, this separator
+line **must** also be present.  If the comment sectionn is absent, the
+header lines **may** terminate with the end-of-header line.  The
+field-end line is defined at the end of this section.
 
 1. The **optional** comment section is for user-supplied, free-format
 text. Each line begins with a comment token and ends with an
 end-of-line.  See [Sec. 3.4.3](#comments).
 
-1. The comment section ends with the **required** end-of-header line,
-which is a line that begins with a comment token, followed by optional
-white space, followed by the header-end token, followed by an
-end-of-line.
+1. The comment section ends with the **required** header-end line.
+The header-end line is defined at the end of this section.
 
 1. The last line before the data is a line of **optional** column
 labels which identify the columns of data. If present, there **must**
@@ -220,15 +219,13 @@ fields or other grammatical constructs.  Similarly, the header-end
 line serves to distinguish column labels from user comments, which are
 otherwise grammatically identical elements of the data file.
 
-
-
 > **Separator lines:**
 >
->   * **Header-end line:** comment + three or more slashes + end-of-line
+>   * **Field-end line:** comment token + field-end token  + end-of-line token
 >
 >        `# /////////////`
 >
->   * **Field-end line:** comment + three or more dashes + end-of-line
+>   * **Header-end line:** comment token + header-end token + end-of-line token
 >
 >        `# -------------`
 
@@ -245,9 +242,12 @@ when new defined header fields are defined. (A parser compliant with
 an earlier minor version would treat the newly defined header as an
 extension field. Propagated to an output file as an extension field,
 this field would then be interpreted correctly by a more recent
-parser.) The `<version>` number is incremented when other changes are
+parser.) The `<version>` number is incremented when major changes are
 made to the format, as when the definition of the contents of a
-defined header field is altered.
+defined header field is altered.  The `<release>` is incremented when
+the library or its documentation is altered without altering the
+specification in any way.  Use of the `<release>` number in XDI files
+is **optional**.
 
 A series of optional entries denoting further versioning information,
 separated by white space, may follow the XDI version. There **may** be
@@ -256,10 +256,12 @@ programs to annotate the file as it proceeds through the collection
 and analysis process.  Such annotation is **optional** although
 version information **must** be included in this sequence by software
 that create XDI files containing extension fields
-([see section 4.2](#extension)).  The order of the optional version
-entries is undefined but **should** be preserved to accurately
-represent the sequence in which applications have manipulated the
-file.
+([see section 4.2](#extension)).  When an application adds versioning
+information to this line, it **should** be appended to the end of the
+line.  The order of the optional version entries is undefined but
+**should** be preserved by application reading the file in order to
+accurately represent the time sequence in which applications have
+manipulated the file.
 
 Note that the XDI version, subversion, and release numbers **must** be
 treated as integers that **may** contain more than a single
@@ -279,7 +281,8 @@ numbers.
 	# XDI/1.0 XDAC Athena
 
 The name of the the additional applications **must** be used for any
-extension headers associated with that application.
+extension headers associated with that application
+([see section 4.2](#extension)).
 
 <a name="headers"></a>
 #### 3.4.2 &nbsp; Header Fields
@@ -343,8 +346,7 @@ separate the labels, and labels **must not** contain white space.  For
 specific column labels which, in natural language, would consist of
 two or more words, the use of
 [CamelCase](http://en.wikipedia.org/wiki/Camel_case), underscores, or
-dashes, or some other way of substituting for white space is
-**required**.
+some other way of substituting for white space is **required**.
 
 The column labels in the column label line **must** match the values
 of the headers in the `Column.` namespace.  See
@@ -377,9 +379,9 @@ header.
 <a name="fields"></a>
 ## 4 &nbsp; XDI Fields
 
-When present, header fields **must** comply with the associated parsing
-rules. Any fields which fail to do so **must** be ignored by
-preprocessing and analysis software. 
+When present, header fields **must** comply with the associated
+parsing rules.  Any fields which fail to do so **must** be ignored by
+an application.
 
 XDI fields use a simple *namespace* concept as their structure.  The
 name of the field **must** be of two words.  The first word in the
@@ -390,7 +392,8 @@ letters, numbers, underscore, or dash.  Letters are ASCII 65 through
 (`0-9`).  Underscore (`_`) is ASCII 95 and dash (`-`) is ASCII 45.
 
 The two words in the name **must** be separated by the dot character
-(`.`, ASCII 46).  The name **must** end with a colon (`:`, ASCII 58).
+(`.`, ASCII 46).  The name **must** end with a colon (`:`, ASCII 58),
+which is the character which delimits the field name from its value.
 The colon **may** be followed by white space, then **must** be
 followed by the value of the field.  A missing value **must** be
 interpreted as an empty string.
@@ -401,7 +404,7 @@ field and the *namespace* concept:
         # Beamline.name: APS 20BM
         # Beamline.source: bend magnet
         # Column.1: energy eV
-        # Column.4: i0
+        # Column.3: i0
 
 The namespaces are used to group related fields.  In the example
 above, two namespaces are shown.  The `Beamline` namespace conveys
@@ -410,10 +413,10 @@ characteristics of the beamline at which the data were measured, the
 in the data section.
 
 There are two kinds of namespaces.  *Defined namespaces*
-([Section 4.1](#defined_namespaces)) are defined in this
-specification.  *Extension namespaces* ([Section 4.3](#extension)) may
-be added by application developers to insert metadata into the data
-file.
+([Section 4.1](#defined_namespaces)) are defined in the
+[dictionary of metadata](Dictionary-of-metadata).  *Extension
+namespaces* ([Section 4.3](#extension)) may be added by application
+developers to insert metadata into the data file.
 
 Header fields are case insentitive.  As an example, the following
 lines **must** be interpreted identically:
@@ -465,8 +468,9 @@ section of the file.
 
 1. All fields in this namespace **must** be of the form `Column.N`,
 where N represents an integer.  The integer is used to identify a
-particular column in the data file.  The value of a Column field is
-used to indicate the contents of that column.
+particular column in the data file.  These integers begin at 1 and
+count from the left-most column in the data section.  The value of a
+Column field is used to indicate the contents of that column.
 
 1. There are several defined *column labels*.  These are words that
 **must** be used to describe a column when that column is present in
@@ -545,11 +549,14 @@ The following is a summary of the **required** elements of an XDI file:
 1. The first line of the file **must** contain version information.
 See [section 3.4.1](#version).
 
-1. The column containing the the abscissa of the data and the units of
+1. The column containing the abscissa of the data and the units of
 the abscissa **must** be identified by a header field in the `Column.`
 namespace.  For example, if the first column of the data file contains
 energy in eV units, the following header field **must** appear in the
 file: `# Column.1: energy eV`.  
+
+1. The column containing the abscissa of the data must be the first
+(left-most) column in the data section.
 
 1. The `Mono.d-spacing` header field **must** be specified if the
 abscissa is conveyed as monochromator angle.
