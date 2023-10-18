@@ -5,7 +5,7 @@ includes:
 
 1. The name representing the datum
 1. The meaning of the datum
-1. Thw units of the datum
+1. The units of the datum
 1. The format of representing its value
 
 Words used to signify the requirements in the specification **shall**
